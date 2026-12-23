@@ -1,0 +1,33 @@
+/* 格物视界 · 全章交互课时运行时附加样式 */
+.task-bar {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding: 8px 14px; background: var(--stage-panel); border-bottom: 1px solid var(--stage-line);
+}
+.task-bar-label { font: 10px var(--font-mono); color: var(--stage-muted); letter-spacing: 0.08em; white-space: nowrap; }
+.task-tabs { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; min-width: 0; }
+.task-tab {
+  min-height: 40px; padding: 6px 11px; border: 1px solid var(--stage-line); border-radius: 2px;
+  background: var(--stage); color: var(--stage-muted); font-size: 12px; line-height: 1.35; text-align: left;
+}
+.task-tab:hover { border-color: var(--gold); color: var(--stage-text); }
+.task-tab[aria-selected="true"] { border-color: var(--gold); color: var(--stage); background: var(--gold); font-weight: 700; }
+.task-tab small { display: block; font: 9px var(--font-mono); opacity: 0.8; margin-top: 2px; }
+.engine-tag { display: inline-block; font: 10px var(--font-mono); color: var(--gold); border: 1px solid var(--stage-line); padding: 2px 6px; margin-left: 6px; vertical-align: middle; }
+.preset-btn.is-active { background: var(--cyan); color: var(--stage); border-color: var(--cyan); font-weight: 700; }
+.atlas-legend-note { font: 11px/1.5 var(--font-mono); color: var(--stage-muted); margin-top: 6px; }
+.atlas-kv { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 10px; margin-top: 8px; font: 11px/1.5 var(--font-mono); color: var(--stage-muted); }
+.atlas-kv b { color: var(--stage-text); font-weight: 600; }
+.hero-goal-list { margin: 8px 0 0; padding-left: 18px; }
+@media (max-width: 900px) {
+  .lesson-grid { grid-template-columns: minmax(0, 1fr); }
+  .inspector { border-left: 0; border-top: 1px solid var(--stage-line); max-height: none; }
+}
+@media (max-width: 620px) {
+  .stage-wrap { height: 380px; }
+  .rep-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rep-cell:nth-child(2) { border-right: 0; }
+  .rep-cell:nth-child(1), .rep-cell:nth-child(2) { border-bottom: 1px solid var(--stage-line); }
+  .task-tab { flex: 1 1 calc(50% - 6px); min-height: 44px; }
+  .preset-btn, .dark-btn { min-height: 44px; }
+  .atlas-kv { grid-template-columns: 1fr; }
+}

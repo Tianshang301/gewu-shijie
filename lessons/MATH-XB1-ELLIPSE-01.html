@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="格物视界精做课时：椭圆定义、焦半径与离心率的交互可视化。">
+  <title>椭圆：到两焦点距离之和为何恒定？ · 格物视界</title>
+  <link rel="stylesheet" href="lesson-ui.css">
+</head>
+<body data-subject="math">
+  <a class="skip-link" href="#lessonShell">跳到课时主体</a>
+
+  <header class="lesson-header">
+    <div class="lesson-header-inner">
+      <a class="lesson-brand" href="../index.html#studentHome" aria-label="返回格物视界学习首页">
+        <svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect x="2" y="2" width="32" height="32" stroke="currentColor" stroke-width="1.5"/><circle cx="18" cy="18" r="8" stroke="currentColor" stroke-width="1.5"/><path d="M18 2v32M2 18h32" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3"/><circle cx="26" cy="12" r="2.5" fill="currentColor"/></svg>
+        <span><span class="brand-text">格物视界</span><small>STEM VISUAL ATLAS · LESSON</small></span>
+      </a>
+      <div class="lesson-meta">
+        <span class="subject-tag">数学 · 选择性必修一</span>
+        <span class="lesson-id">MATH-XB1-ELLIPSE-01</span>
+        <a class="lesson-back" href="../index.html#studentHome">← <span class="back-text">返回学习首页</span></a>
+      </div>
+    </div>
+  </header>
+
+  <main class="lesson-main">
+    <section class="lesson-hero" aria-labelledby="lessonTitle">
+      <div>
+        <div class="eyebrow">CONIC SECTIONS · 圆锥曲线</div>
+        <h1 id="lessonTitle">椭圆：为什么到两焦点的<br>距离之和恒定？</h1>
+        <p class="lead">用一根定长的绳和两个定点，可以画出一个椭圆。拖动动点 P，观察它到两个焦点的距离此消彼长，但两段之和始终不变；再改变焦点间距，理解离心率 e 如何刻画椭圆的「扁」。</p>
+      </div>
+      <aside class="lesson-goal" aria-label="学习目标">
+        <strong>学完你能</strong>
+        <ul>
+          <li>用 |PF₁| + |PF₂| = 2a（2a &gt; 2c）判断轨迹是否为椭圆；</li>
+          <li>由 a、b、c 的直角三角形关系求 b、c 与离心率 e；</li>
+          <li>用 e = c/a 解释椭圆形状变化与第二定义准线。</li>
+        </ul>
+      </aside>
+    </section>
+
+    <section class="lesson-shell" id="lessonShell" aria-label="椭圆交互课时">
+      <div class="lesson-topbar">
+        <div class="phase-tabs" id="phaseTabs"></div>
+        <div class="lesson-actions">
+          <button class="tool-btn" id="playBtn" type="button" aria-pressed="true" title="动点 P 沿椭圆自动绕行">暂停动点</button>
+          <button class="tool-btn" id="resetBtn" type="button" title="恢复初始参数">复位模型</button>
+          <span class="status-chip" id="lessonStatus"></span>
+        </div>
+      </div>
+      <div class="coach-bar">
+        <span class="coach-step" id="coachStep"></span>
+        <p id="coachText"></p>
+      </div>
+
+      <div class="lesson-grid">
+        <div class="stage-col">
+          <div class="stage-head">
+            <span class="stage-title">椭圆定义验证：|PF₁| + |PF₂| 恒等于 2a</span>
+            <span class="stage-pill">CANVAS 2D · 实时几何</span>
+          </div>
+          <div class="stage-wrap" id="stageWrap">
+            <canvas id="stageCanvas" tabindex="0" aria-label="椭圆定义交互画布：显示两个焦点、动点 P 与焦半径。可拖动点 P，或用右侧滑块与方向键调整 a、c 和 theta。"></canvas>
+            <div class="stage-legend" id="legend"></div>
+            <div class="stage-hint" id="stageHint"></div>
+          </div>
+          <div class="rep-bar">
+            <div class="rep-cell"><div class="rep-label">01 · 图像 / 现象</div><div class="rep-value" id="repPhenomenon"></div></div>
+            <div class="rep-cell"><div class="rep-label">02 · 数值读数</div><div class="rep-value mono" id="repNumeric"></div></div>
+            <div class="rep-cell"><div class="rep-label">03 · 符号公式</div><div class="rep-value formula" id="repFormula"></div></div>
+            <div class="rep-cell"><div class="rep-label">04 · 一句话规律</div><div class="rep-value" id="repVerbal"></div></div>
+          </div>
+        </div>
+
+        <aside class="inspector" aria-label="参数、预设与自检">
+          <div id="predictionMount"></div>
+
+          <div class="panel">
+            <div class="panel-title">核心参数</div>
+            <div class="param-row">
+              <div class="param-label"><label for="in-a">长半轴 a（绳长 = 2a）</label><span class="param-value" id="pv-a"></span></div>
+              <input id="in-a" type="range" min="2.2" max="4.6" step="0.05" value="3.2">
+            </div>
+            <div class="param-row">
+              <div class="param-label"><label for="in-c">半焦距 c（|F₁F₂| = 2c）</label><span class="param-value" id="pv-c"></span></div>
+              <input id="in-c" type="range" min="0" max="2.0" step="0.02" value="1.6">
+            </div>
+            <p class="tip-text" id="paramTip"></p>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title">动点与验证图层</div>
+            <div class="param-row">
+              <div class="param-label"><label for="in-theta">动点 P 的离心角 θ</label><span class="param-value" id="pv-theta"></span></div>
+              <input id="in-theta" type="range" min="0" max="360" step="1" value="55">
+            </div>
+            <div>
+              <label class="check-label"><input type="checkbox" id="chk-sum" checked>PF₁、PF₂ 焦半径与两段之和</label>
+              <label class="check-label"><input type="checkbox" id="chk-tri" checked>a、b、c 直角三角形</label>
+              <label class="check-label"><input type="checkbox" id="chk-dir">第二定义准线 x = ±a²/c 与 |PF₂|/d</label>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title">离心率预设</div>
+            <div class="preset-grid">
+              <button class="dark-btn" type="button" data-preset="0">e = 0（圆）</button>
+              <button class="dark-btn" type="button" data-preset="0.35">e = 0.35</button>
+              <button class="dark-btn" type="button" data-preset="0.6">e = 0.60</button>
+              <button class="dark-btn" type="button" data-preset="0.87">e = 0.87</button>
+              <button class="dark-btn" type="button" data-preset="0.95">e = 0.95（很扁）</button>
+            </div>
+          </div>
+
+          <div id="quizMount"></div>
+        </aside>
+      </div>
+
+      <div class="boundary-note" id="boundaryNote"></div>
+      <div class="lesson-footer">
+        <span>格物视界 · 高中数学 · 精做课时 · MATH-XB1-ELLIPSE-01</span>
+        <a href="../index.html#studentHome">返回学习首页</a>
+      </div>
+    </section>
+  </main>
+
+  <script src="lesson-shell.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    const COL = LessonShell.COL, fmt = LessonShell.fmt, clamp = LessonShell.clamp;
+
+    const shell = LessonShell.init({
+      lessonId: 'MATH-XB1-ELLIPSE-01',
+      title: '椭圆：到两焦点距离之和为何恒定？',
+      legend: '<span class="legend-pill"><i class="legend-line" style="background:' + COL.cyan + '"></i>椭圆轨迹</span>' +
+        '<span class="legend-pill"><i class="legend-line" style="background:' + COL.gold + '"></i>|PF₁| 与 b</span>' +
+        '<span class="legend-pill"><i class="legend-line" style="background:' + COL.mint + '"></i>|PF₂|</span>' +
+        '<span class="legend-pill"><i class="legend-line" style="background:' + COL.coral + '"></i>动点 P / c</span>',
+      hint: '拖动 P 点或点击轨迹改变位置 · 画布聚焦后方向键微调 θ 与 c',
+      boundary: '平面直角坐标系中 F₁(−c, 0)、F₂(c, 0)；椭圆定义要求 2a > 2c > 0，c = 0 时退化为圆；e = 0 时无焦点三角形与准线；图中坐标、长度均为真实比例，未作夸张。',
+      steps: [
+        '用一根长度为 2a 的细绳，两端固定在纸上两点 F₁、F₂，用笔尖绷紧细绳移动一周，画出的轨迹是什么？如果两定点重合，又会变成什么？',
+        '先别拖点：固定 a、把 c 从 0 慢慢增大时，椭圆会变圆还是变扁？离心率 e = c/a 会怎样变化？先提交你的预测，再解锁观察。',
+        '拖动椭圆上的点 P（或点击轨迹任意位置），观察 |PF₁| 与 |PF₂| 此消彼长，但两段之和始终等于 2a。再调 a 与 c，看曲线怎样变化。',
+        '把 a、b、c 放进同一个直角三角形：b = √(a² − c²)，即 a² = b² + c²；离心率 e = c/a。对照图像、读数、公式与一句话规律。',
+        '打开「第二定义准线」并把 e 调到接近 1：椭圆越来越扁，而 |PF₂|/d 始终等于 e；再点「e = 0（圆）」：两焦点重合，准线退到无穷远，e = 0。',
+        '迁移到轨道问题：椭圆轨道上任意一点到两个焦点的距离之和仍为 2a；离焦点越近速度越快（开普勒第二定律），但这里的「距离之和不变」只由椭圆定义决定。',
+        '椭圆的本质是到两个定点距离之和为常数（2a > |F₁F₂| = 2c）的点的轨迹；a、b、c 构成直角三角形；离心率 e = c/a ∈ [0, 1) 刻画「扁」的程度。'
+      ],
+      prediction: {
+        q: '固定长半轴 a 不变，把半焦距 c 从 0 逐渐增大（两焦点越来越分开）。你预测椭圆的形状与离心率 e = c/a 会怎样变化？',
+        options: [
+          { text: '越来越扁，e 从 0 逐渐增大并趋近 1', ok: true, fb: '对！b = √(a² − c²) 随 c 增大而减小，短轴变短、椭圆变扁；e = c/a 从 0 增大到接近 1（但恒小于 1）。' },
+          { text: '越来越圆，e 趋近 0', ok: false, fb: 'e = 0 对应 c = 0、两焦点重合，此时才是圆。c 增大后焦点分开，e 增大，椭圆变得更扁。' },
+          { text: '形状不变，只是两个焦点分开', ok: false, fb: '焦点位置改变会改变满足 |PF₁| + |PF₂| = 2a 的曲线：b = √(a² − c²) 变小，椭圆变扁。' }
+        ],
+        result: '模型结果：a 不变、c↑ → b = √(a² − c²)↓，椭圆变扁；e = c/a 从 0 增大而趋近 1。'
+      },
+      quiz: {
+        q: '已知椭圆焦点在 x 轴上，长轴长 2a = 10，短轴长 2b = 6。它的半焦距 c 与离心率 e 分别为：',
+        options: [
+          { text: 'c = 4，e = 0.8', ok: true, fb: '正确！a = 5、b = 3，由 a² = b² + c² 得 c = √(25 − 9) = 4，e = c/a = 4/5 = 0.8。' },
+          { text: 'c = √34 ≈ 5.83，e ≈ 1.17', ok: false, fb: '错在把 c² 写成了 a² + b²，而且椭圆离心率一定小于 1。正确关系是 a² = b² + c²，所以 c² = a² − b²。' },
+          { text: 'c = 2，e = 0.4', ok: false, fb: 'c = 2 是把短半轴 b = 3 与 c 混淆了。由 c² = a² − b² = 25 − 9 = 16 得 c = 4。' }
+        ]
+      }
+    });
+
+    const canvas = document.getElementById('stageCanvas');
+    const ctx = canvas.getContext('2d');
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const DEG = Math.PI / 180;
+    const DEFAULT = { a: 3.2, c: 1.6, theta: 55 * DEG, showSum: true, showTri: true, showDir: false };
+    const state = Object.assign({}, DEFAULT, { playing: !reduceMotion });
+    const view = { cx: 0, cy: 0, scale: 1, b: 1, plot: null };
+    let dirty = true;
+    let dragging = false;
+
+    const els = {
+      a: document.getElementById('in-a'), c: document.getElementById('in-c'), theta: document.getElementById('in-theta'),
+      pvA: document.getElementById('pv-a'), pvC: document.getElementById('pv-c'), pvTheta: document.getElementById('pv-theta'),
+      chkSum: document.getElementById('chk-sum'), chkTri: document.getElementById('chk-tri'), chkDir: document.getElementById('chk-dir'),
+      tip: document.getElementById('paramTip'), playBtn: document.getElementById('playBtn'), resetBtn: document.getElementById('resetBtn')
+    };
+
+    function bValue() { return Math.sqrt(Math.max(0.0001, state.a * state.a - state.c * state.c)); }
+    function ellipsePoint(th) { const b = bValue(); return { x: state.a * Math.cos(th), y: b * Math.sin(th) }; }
+
+    function sync() {
+      if (state.c > state.a - 0.25) state.c = Math.max(0, state.a - 0.25);
+      els.a.value = state.a;
+      els.c.max = (state.a - 0.25).toFixed(2);
+      els.c.value = state.c;
+      els.theta.value = Math.round((((state.theta % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) / DEG);
+      const b = bValue(), e = state.c / state.a;
+      els.pvA.textContent = 'a = ' + fmt(state.a, 2);
+      els.pvC.textContent = 'c = ' + fmt(state.c, 2);
+      els.pvTheta.textContent = 'θ = ' + els.theta.value + '°';
+      els.tip.textContent = 'b = √(a² − c²) = ' + fmt(b, 2) + ' · e = c/a = ' + fmt(e, 3) + ' · 2a = ' + fmt(2 * state.a, 2) + ' > 2c = ' + fmt(2 * state.c, 2);
+      els.playBtn.textContent = state.playing ? '暂停动点' : '播放动点';
+      els.playBtn.setAttribute('aria-pressed', String(state.playing));
+    }
+
+    function updateRep() {
+      const b = bValue(), a = state.a, c = state.c, e = c / a;
+      const P = ellipsePoint(state.theta);
+      const r1 = Math.hypot(P.x + c, P.y), r2 = Math.hypot(P.x - c, P.y), sum = r1 + r2;
+      document.getElementById('repPhenomenon').textContent = c < 1e-9
+        ? 'c = 0：两焦点重合于原点，椭圆退化为圆；P 到两「焦点」的距离和仍为 2a = ' + fmt(2 * a, 2) + '。'
+        : '动点 P 在椭圆上：|PF₁| = ' + fmt(r1, 2) + '，|PF₂| = ' + fmt(r2, 2) + '，两段之和恒为 2a = ' + fmt(2 * a, 2) + '。';
+      let numeric = 'a=' + fmt(a, 2) + ' b=' + fmt(b, 2) + ' c=' + fmt(c, 2) + ' e=' + fmt(e, 3) +
+        '；|PF₁|=' + fmt(r1, 3) + ' |PF₂|=' + fmt(r2, 3) + ' 和=' + fmt(sum, 3);
+      let formula = '|PF₁| + |PF₂| = 2a；b² = a² − c²；e = c/a';
+      if (state.showDir) {
+        if (c < 0.05) numeric += '；c≈0，准线不存在';
+        else {
+          const dx = a * a / c, d = Math.abs(dx - P.x);
+          numeric += '；d=' + fmt(d, 2) + ' |PF₂|/d=' + fmt(r2 / d, 3);
+          formula += '；|PF₂|/d = e';
+        }
+      }
+      document.getElementById('repNumeric').textContent = numeric;
+      document.getElementById('repFormula').textContent = formula;
+      let verbal;
+      if (c < 1e-9) verbal = 'c = 0 时椭圆退化为圆，e = 0，两焦点重合于圆心。';
+      else if (e < 0.35) verbal = 'e 较小：焦点靠近中心，椭圆接近圆，b 与 a 相差不大。';
+      else if (e < 0.75) verbal = 'e 适中：椭圆明显变扁，b = √(a² − c²) 小于 a。';
+      else verbal = 'e 接近 1：椭圆非常扁，焦点接近长轴端点，b 很小。';
+      document.getElementById('repVerbal').textContent = verbal;
+    }
+
+    function tag(text, x, y, color, align) {
+      ctx.save();
+      ctx.font = '600 12px ui-monospace, Consolas, monospace';
+      const tw = ctx.measureText(text).width, padX = 6, bh = 20;
+      let tx = x;
+      if (align === 'center') tx = x - tw / 2;
+      if (align === 'right') tx = x - tw;
+      ctx.fillStyle = 'rgba(14, 26, 33, 0.82)';
+      ctx.fillRect(tx - padX, y - 14, tw + padX * 2, bh);
+      ctx.fillStyle = color;
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, tx, y - 4);
+      ctx.restore();
+    }
+
+    function draw() {
+      const fit = LessonShell.fit(canvas);
+      const w = fit.w, h = fit.h, dpr = fit.dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      const a = state.a, c = state.c, b = bValue();
+      const plot = { l: 34, r: w - 28, t: 50, b: h - 42 };
+      const xHalf = 6.2, yHalf = 5.0;
+      const scale = Math.max(8, Math.min((plot.r - plot.l) / (2 * xHalf), (plot.b - plot.t) / (2 * yHalf)));
+      const cx = (plot.l + plot.r) / 2, cy = (plot.t + plot.b) / 2;
+      view.cx = cx; view.cy = cy; view.scale = scale; view.b = b; view.plot = plot;
+      const X = function (x) { return cx + x * scale; };
+      const Y = function (y) { return cy - y * scale; };
+      const clampX = function (x) { return Math.max(plot.l, Math.min(plot.r, x)); };
+
+      // 网格与坐标轴
+      ctx.save();
+      ctx.strokeStyle = 'rgba(130,190,210,0.09)'; ctx.lineWidth = 1;
+      for (let gx = -6; gx <= 6; gx++) {
+        if (X(gx) < plot.l || X(gx) > plot.r) continue;
+        ctx.beginPath(); ctx.moveTo(X(gx), plot.t); ctx.lineTo(X(gx), plot.b); ctx.stroke();
+      }
+      for (let gy = -4; gy <= 4; gy++) {
+        if (Y(gy) < plot.t || Y(gy) > plot.b) continue;
+        ctx.beginPath(); ctx.moveTo(plot.l, Y(gy)); ctx.lineTo(plot.r, Y(gy)); ctx.stroke();
+      }
+      ctx.strokeStyle = 'rgba(220,238,245,0.55)'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(plot.l, Y(0)); ctx.lineTo(plot.r - 6, Y(0)); ctx.moveTo(X(0), plot.b); ctx.lineTo(X(0), plot.t + 4); ctx.stroke();
+      LessonShell.arrow2D(ctx, plot.r - 22, Y(0), plot.r - 2, Y(0), 'rgba(220,238,245,0.65)', 1.2);
+      LessonShell.arrow2D(ctx, X(0), plot.t + 22, X(0), plot.t + 2, 'rgba(220,238,245,0.65)', 1.2);
+      ctx.fillStyle = COL.muted; ctx.font = '11px ui-monospace, monospace';
+      for (let gx = -6; gx <= 6; gx++) if (gx !== 0 && X(gx) > plot.l + 8 && X(gx) < plot.r - 8) {
+        ctx.beginPath(); ctx.moveTo(X(gx), Y(0) - 3); ctx.lineTo(X(gx), Y(0) + 3); ctx.stroke();
+        ctx.fillText(String(gx), X(gx) - 4, Y(0) + 16);
+      }
+      for (let gy = -4; gy <= 4; gy++) if (gy !== 0 && Y(gy) > plot.t + 8 && Y(gy) < plot.b - 6) {
+        ctx.beginPath(); ctx.moveTo(X(0) - 3, Y(gy)); ctx.lineTo(X(0) + 3, Y(gy)); ctx.stroke();
+        ctx.fillText(String(gy), X(0) - 20, Y(gy) + 4);
+      }
+      ctx.fillText('x', plot.r - 10, Y(0) - 8); ctx.fillText('y', X(0) + 8, plot.t + 12);
+      ctx.fillText('O', X(0) - 14, Y(0) + 15);
+
+      // 准线
+      if (state.showDir && c >= 0.05) {
+        const dx = a * a / c;
+        ctx.setLineDash([6, 5]);
+        [-dx, dx].forEach(function (sx) {
+          if (X(sx) < plot.l + 6 || X(sx) > plot.r - 6) return;
+          ctx.strokeStyle = 'rgba(255,122,92,0.6)'; ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.moveTo(X(sx), plot.t + 4); ctx.lineTo(X(sx), plot.b); ctx.stroke();
+          tag((sx > 0 ? 'x = a²/c' : 'x = −a²/c'), clampX(X(sx)), plot.t + 18, COL.coral, sx > 0 ? 'right' : 'left');
+        });
+        ctx.setLineDash([]);
+      }
+
+      // 椭圆轨迹
+      ctx.save();
+      ctx.beginPath();
+      for (let i = 0; i <= 240; i++) {
+        const t = i / 240 * Math.PI * 2, px = X(a * Math.cos(t)), py = Y(b * Math.sin(t));
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.strokeStyle = COL.cyan; ctx.lineWidth = 2.6; ctx.stroke();
+      ctx.fillStyle = 'rgba(79,220,247,0.055)'; ctx.fill();
+      ctx.restore();
+
+      // a,b,c 直角三角形
+      if (state.showTri) {
+        const B = { x: 0, y: b }, F2 = { x: c, y: 0 };
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255,209,102,0.85)'; ctx.lineWidth = 2; ctx.setLineDash([]);
+        ctx.beginPath(); ctx.moveTo(X(0), Y(0)); ctx.lineTo(X(B.x), Y(B.y)); ctx.stroke(); // b
+        ctx.strokeStyle = 'rgba(255,122,92,0.9)';
+        ctx.beginPath(); ctx.moveTo(X(0), Y(0)); ctx.lineTo(X(F2.x), Y(F2.y)); ctx.stroke(); // c
+        ctx.strokeStyle = COL.cyan; ctx.setLineDash([5, 4]);
+        ctx.beginPath(); ctx.moveTo(X(B.x), Y(B.y)); ctx.lineTo(X(F2.x), Y(F2.y)); ctx.stroke(); // a
+        ctx.setLineDash([]);
+        ctx.strokeStyle = 'rgba(255,209,102,0.5)'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(X(0.22), Y(0)); ctx.lineTo(X(0.22), Y(0.22)); ctx.lineTo(X(0), Y(0.22)); ctx.stroke();
+        ctx.restore();
+        if (Math.abs(b) > 0.25) tag('b=' + fmt(b, 2), X(0) - 10, Y(b / 2), COL.gold, 'right');
+        if (c > 0.2) tag('c=' + fmt(c, 2), X(c / 2), Y(0) + 26, COL.coral, 'center');
+        if (c > 0.2 && b > 0.25) tag('a=' + fmt(a, 2), X((B.x + F2.x) / 2) + 10, Y(b / 2) - 2, COL.cyan, 'left');
+      }
+
+      // 焦点
+      const F1 = { x: -c, y: 0 }, F2 = { x: c, y: 0 };
+      function drawFocus(pt, label, color, up) {
+        ctx.save();
+        ctx.fillStyle = color; ctx.strokeStyle = '#0e1a21'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(X(pt.x), Y(pt.y), 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = color; ctx.font = '600 12px ui-monospace, monospace';
+        ctx.fillText(label, X(pt.x) - 6, Y(pt.y) + (up ? -16 : 24));
+        ctx.restore();
+      }
+      if (c < 0.05) {
+        drawFocus({ x: 0, y: 0 }, 'F₁ F₂（重合）', COL.gold, true);
+      } else {
+        drawFocus(F1, 'F₁', COL.gold, true);
+        drawFocus(F2, 'F₂', COL.mint, true);
+      }
+
+      const P = ellipsePoint(state.theta);
+      const px = X(P.x), py = Y(P.y);
+
+      // 焦半径
+      if (state.showSum) {
+        ctx.save();
+        ctx.lineWidth = 2.8;
+        ctx.strokeStyle = COL.gold; ctx.beginPath(); ctx.moveTo(X(F1.x), Y(F1.y)); ctx.lineTo(px, py); ctx.stroke();
+        ctx.strokeStyle = COL.mint; ctx.beginPath(); ctx.moveTo(X(F2.x), Y(F2.y)); ctx.lineTo(px, py); ctx.stroke();
+        ctx.restore();
+        const r1 = Math.hypot(P.x - F1.x, P.y - F1.y), r2 = Math.hypot(P.x - F2.x, P.y - F2.y);
+        tag('|PF₁|=' + fmt(r1, 2), X((F1.x + P.x) / 2) - 6, Y((F1.y + P.y) / 2), COL.gold, 'right');
+        tag('|PF₂|=' + fmt(r2, 2), X((F2.x + P.x) / 2) + 6, Y((F2.y + P.y) / 2) + 14, COL.mint, 'left');
+      }
+
+      // 第二定义：P 到右准线距离 d
+      if (state.showDir && c >= 0.05) {
+        const dx = a * a / c;
+        if (X(dx) <= plot.r - 4) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(255,122,92,0.8)'; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(X(dx), py); ctx.stroke();
+          ctx.restore();
+          const d = Math.abs(dx - P.x);
+          if (d > 0.3) tag('d=' + fmt(d, 2), X(P.x + (dx - P.x) / 2), py - 2, COL.coral, 'center');
+          const r2 = Math.hypot(P.x - F2.x, P.y - F2.y);
+          if (d > 0.2) tag('|PF₂|/d = ' + fmt(r2 / d, 3) + ' = e', clampX(px + 20), py + 34, COL.gold, 'left');
+        } else {
+          tag('准线 x = a²/c = ' + fmt(dx, 2) + ' 在视野外', plot.r - 8, plot.t + 34, COL.coral, 'right');
+        }
+      }
+
+      // 动点 P 与和提示
+      ctx.save();
+      ctx.fillStyle = COL.coral; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(px, py, 7.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,122,92,0.7)'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(px, py, 13, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = COL.coral; ctx.font = '700 13px ui-monospace, monospace';
+      ctx.fillText('P', px + 14, py - 12);
+      ctx.restore();
+      if (state.showSum) {
+        const sumTx = clamp(px + 22, plot.l + 120, plot.r - 12);
+        const sumTy = clamp(py - 34, plot.t + 30, plot.b - 10);
+        tag('|PF₁| + |PF₂| = 2a = ' + fmt(2 * a, 2) + '（恒定）', sumTx, sumTy, COL.gold, px > w * 0.6 ? 'right' : 'left');
+      }
+
+      if (state.playing) {
+        ctx.fillStyle = 'rgba(79,220,247,0.8)'; ctx.font = '11px ui-monospace, monospace';
+        ctx.fillText('P 点自动绕行中', plot.l + 8, plot.b - 6);
+      }
+    }
+
+    function pointerUpdate(e) {
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left, y = e.clientY - rect.top;
+      if (!view.plot) return;
+      const wx = (x - view.cx) / view.scale, wy = (view.cy - y) / view.scale;
+      state.theta = Math.atan2(wy / view.b, wx / state.a);
+      if (state.theta < 0) state.theta += Math.PI * 2;
+      state.playing = false;
+      sync(); updateRep(); dirty = true;
+    }
+    canvas.addEventListener('pointerdown', function (e) {
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left, y = e.clientY - rect.top;
+      if (x < 20 || x > rect.width - 10 || y < 30 || y > rect.height - 20) return;
+      dragging = true;
+      try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+      pointerUpdate(e);
+      e.preventDefault();
+    });
+    canvas.addEventListener('pointermove', function (e) {
+      if (dragging) { pointerUpdate(e); return; }
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left, y = e.clientY - rect.top;
+      const P = ellipsePoint(state.theta);
+      const px = view.cx + P.x * view.scale, py = view.cy - P.y * view.scale;
+      canvas.style.cursor = Math.hypot(x - px, y - py) < 26 ? 'grab' : 'crosshair';
+    });
+    function endDrag() { dragging = false; }
+    canvas.addEventListener('pointerup', endDrag);
+    canvas.addEventListener('pointercancel', endDrag);
+    canvas.addEventListener('keydown', function (e) {
+      if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
+      e.preventDefault();
+      state.playing = false;
+      if (e.key === 'ArrowLeft') state.theta -= 3 * DEG;
+      if (e.key === 'ArrowRight') state.theta += 3 * DEG;
+      if (e.key === 'ArrowUp') state.c = clamp(state.c + 0.04, 0, state.a - 0.25);
+      if (e.key === 'ArrowDown') state.c = clamp(state.c - 0.04, 0, state.a - 0.25);
+      shell.recordExplore(); sync(); updateRep(); dirty = true;
+    });
+
+    els.a.addEventListener('input', function () {
+      state.a = Number(els.a.value);
+      state.c = Math.min(state.c, state.a - 0.25);
+      shell.recordExplore(); sync(); updateRep(); dirty = true;
+    });
+    els.c.addEventListener('input', function () {
+      state.c = Math.min(Number(els.c.value), state.a - 0.25);
+      shell.recordExplore(); sync(); updateRep(); dirty = true;
+    });
+    els.theta.addEventListener('input', function () {
+      state.theta = Number(els.theta.value) * DEG;
+      state.playing = false;
+      shell.recordExplore(); sync(); updateRep(); dirty = true;
+    });
+    els.chkSum.addEventListener('change', function () { state.showSum = els.chkSum.checked; dirty = true; updateRep(); });
+    els.chkTri.addEventListener('change', function () { state.showTri = els.chkTri.checked; dirty = true; });
+    els.chkDir.addEventListener('change', function () { state.showDir = els.chkDir.checked; if (state.showDir) shell.recordExplore(); sync(); updateRep(); dirty = true; });
+
+    document.querySelectorAll('[data-preset]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const e = Number(btn.dataset.preset);
+        state.c = Math.min(Math.round(e * state.a / 0.02) * 0.02, state.a - 0.25);
+        if (e === 0) state.c = 0;
+        shell.recordExplore(); sync(); updateRep(); dirty = true;
+        shell.toast(e === 0 ? 'e = 0：两焦点重合，椭圆退化为圆' : '已设 e = c/a ≈ ' + fmt(state.c / state.a, 2) + '（焦点间距 2c = ' + fmt(2 * state.c, 2) + '）');
+      });
+    });
+    els.playBtn.addEventListener('click', function () {
+      state.playing = !state.playing; sync(); dirty = true;
+    });
+    els.resetBtn.addEventListener('click', function () {
+      Object.assign(state, DEFAULT, { playing: !reduceMotion });
+      els.chkSum.checked = state.showSum; els.chkTri.checked = state.showTri; els.chkDir.checked = state.showDir;
+      state.theta = DEFAULT.theta;
+      sync(); updateRep(); dirty = true;
+      shell.toast('已恢复初始参数（学习进度保留）');
+    });
+    window.addEventListener('resize', function () { dirty = true; });
+
+    let lastTime = performance.now();
+    function tick(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      if (state.playing && !document.hidden) {
+        state.theta += dt * 0.55;
+        const tt = ((state.theta % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+        els.theta.value = Math.round(tt / DEG);
+        els.pvTheta.textContent = 'θ = ' + els.theta.value + '°';
+        updateRep();
+        dirty = true;
+      }
+      if (dirty) { draw(); dirty = false; }
+      requestAnimationFrame(tick);
+    }
+
+    sync();
+    updateRep();
+    els.chkDir.checked = state.showDir;
+    requestAnimationFrame(tick);
+  })();
+  </script>
+</body>
+</html>

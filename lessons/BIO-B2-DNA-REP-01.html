@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="格物视界精做课时：DNA 半保留复制、同位素标记链与密度梯度离心条带。">
+  <title>DNA 怎样复制：半保留，还是全保留？ · 格物视界</title>
+  <link rel="stylesheet" href="lesson-ui.css">
+</head>
+<body data-subject="bio">
+  <a class="skip-link" href="#lessonShell">跳到课时主体</a>
+
+  <header class="lesson-header">
+    <div class="lesson-header-inner">
+      <a class="lesson-brand" href="../index.html#studentHome" aria-label="返回格物视界学习首页">
+        <svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect x="2" y="2" width="32" height="32" stroke="currentColor" stroke-width="1.5"/><circle cx="18" cy="18" r="8" stroke="currentColor" stroke-width="1.5"/><path d="M18 2v32M2 18h32" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3"/><circle cx="26" cy="12" r="2.5" fill="currentColor"/></svg>
+        <span><span class="brand-text">格物视界</span><small>STEM VISUAL ATLAS · LESSON</small></span>
+      </a>
+      <div class="lesson-meta">
+        <span class="subject-tag">生物 · 必修 2</span>
+        <span class="lesson-id">BIO-B2-DNA-REP-01</span>
+        <a class="lesson-back" href="../index.html#studentHome">← <span class="back-text">返回学习首页</span></a>
+      </div>
+    </div>
+  </header>
+
+  <main class="lesson-main">
+    <section class="lesson-hero" aria-labelledby="lessonTitle">
+      <div>
+        <div class="eyebrow">SEMICONSERVATIVE REPLICATION · 半保留复制</div>
+        <h1 id="lessonTitle">DNA 怎样复制：<br>半保留，还是全保留？</h1>
+        <p class="lead">1958 年，Meselson 和 Stahl 把 ¹⁵N 标记的 DNA 转入 ¹⁴N 培养基，用密度梯度离心追踪每一代 DNA 的条带。推进复制代数，观察母链如何保留、新链如何合成，以及中带为什么始终存在。</p>
+      </div>
+      <aside class="lesson-goal" aria-label="学习目标">
+        <strong>学完你能</strong>
+        <ul>
+          <li>说出半保留复制的链去向，并写出第 n 代各类 DNA 分子数；</li>
+          <li>依据离心条带结果区分半保留复制与全保留假说；</li>
+          <li>用碱基互补配对解释子链合成的模板关系。</li>
+        </ul>
+      </aside>
+    </section>
+
+    <section class="lesson-shell" id="lessonShell" aria-label="DNA 半保留复制交互课时">
+      <div class="lesson-topbar">
+        <div class="phase-tabs" id="phaseTabs"></div>
+        <div class="lesson-actions">
+          <button class="tool-btn" id="playBtn" type="button" aria-pressed="false" title="每隔约 1.8 秒自动推进一代">自动复制</button>
+          <button class="tool-btn" id="resetBtn" type="button" title="回到亲代与半保留模型">复位模型</button>
+          <span class="status-chip" id="lessonStatus"></span>
+        </div>
+      </div>
+      <div class="coach-bar">
+        <span class="coach-step" id="coachStep"></span>
+        <p id="coachText"></p>
+      </div>
+
+      <div class="lesson-grid">
+        <div class="stage-col">
+          <div class="stage-head">
+            <span class="stage-title">¹⁵N / ¹⁴N 标记 DNA 分子与离心条带</span>
+            <span class="stage-pill">CANVAS 2D · 理想同步复制</span>
+          </div>
+          <div class="stage-wrap" id="stageWrap">
+            <canvas id="stageCanvas" tabindex="0" aria-label="DNA 半保留复制交互画布：左侧显示每个 DNA 分子的两条链及同位素标记，右侧显示密度梯度离心条带。左右方向键切换复制代数。"></canvas>
+            <div class="stage-legend" id="legend"></div>
+            <div class="stage-hint" id="stageHint"></div>
+          </div>
+          <div class="rep-bar">
+            <div class="rep-cell"><div class="rep-label">01 · 图像 / 现象</div><div class="rep-value" id="repPhenomenon"></div></div>
+            <div class="rep-cell"><div class="rep-label">02 · 数值读数</div><div class="rep-value mono" id="repNumeric"></div></div>
+            <div class="rep-cell"><div class="rep-label">03 · 符号公式</div><div class="rep-value formula" id="repFormula"></div></div>
+            <div class="rep-cell"><div class="rep-label">04 · 一句话规律</div><div class="rep-value" id="repVerbal"></div></div>
+          </div>
+        </div>
+
+        <aside class="inspector" aria-label="参数、预设与自检">
+          <div id="predictionMount"></div>
+
+          <div class="panel">
+            <div class="panel-title">复制代数与链标记</div>
+            <div class="param-row">
+              <div class="param-label"><label for="in-gen">复制代数 n（¹⁴N 培养基中）</label><span class="param-value" id="pv-gen"></span></div>
+              <input id="in-gen" type="range" min="0" max="5" step="1" value="0">
+            </div>
+            <div class="preset-grid">
+              <button class="dark-btn" type="button" data-gen-step="1">复制 1 代</button>
+              <button class="dark-btn" type="button" data-gen-step="2">复制 2 代</button>
+              <button class="dark-btn" type="button" data-gen-set="0">回到亲代</button>
+            </div>
+            <p class="tip-text" id="paramTip"></p>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title">假说对照</div>
+            <div class="seg-row" role="group" aria-label="复制假说">
+              <button class="dark-btn is-active" type="button" data-hyp="semi">半保留复制（模型）</button>
+              <button class="dark-btn" type="button" data-hyp="conservative">全保留假说（对照）</button>
+            </div>
+            <p class="tip-text" id="hypTip"></p>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title">图例与边界</div>
+            <p class="tip-text" style="margin-top:0">紫色 = ¹⁵N 标记的重链（母链）；青色 = ¹⁴N 轻链（新合成链）。每个 DNA 分子由两条反向平行的脱氧核苷酸链组成，复制时遵循碱基互补配对：A = T、G ≡ C。</p>
+          </div>
+
+          <div id="quizMount"></div>
+        </aside>
+      </div>
+
+      <div class="boundary-note" id="boundaryNote"></div>
+      <div class="lesson-footer">
+        <span>格物视界 · 高中生物 · 精做课时 · BIO-B2-DNA-REP-01</span>
+        <a href="../index.html#studentHome">返回学习首页</a>
+      </div>
+    </section>
+  </main>
+
+  <script src="lesson-shell.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    const COL = LessonShell.COL, fmt = LessonShell.fmt, clamp = LessonShell.clamp;
+
+    const shell = LessonShell.init({
+      lessonId: 'BIO-B2-DNA-REP-01',
+      title: 'DNA 怎样复制：半保留，还是全保留？',
+      legend: '<span class="legend-pill"><i class="legend-line" style="background:' + COL.heavy + '"></i>¹⁵N 重链（母链）</span>' +
+        '<span class="legend-pill"><i class="legend-line" style="background:' + COL.light + '"></i>¹⁴N 轻链（新链）</span>' +
+        '<span class="legend-pill"><i class="legend-dot" style="background:#e879f9"></i>中带（杂合）</span>' +
+        '<span class="legend-pill"><i class="legend-dot" style="background:' + COL.heavy + '"></i>重带</span>' +
+        '<span class="legend-pill"><i class="legend-dot" style="background:' + COL.light + '"></i>轻带</span>',
+      hint: '拖动复制代数滑块或点「复制 1 代 / 2 代」· 画布聚焦后 ←→ 切换代数',
+      boundary: '按 1 个亲代 DNA 分子、理想同步复制计数（示意）；紫色/青色仅表示 ¹⁵N/¹⁴N 同位素标记的母链与新链，不代表碱基种类；右侧离心管中条带位置与粗细为密度梯度离心结果的示意，不按真实离心坐标定标；未展开解旋酶、DNA 聚合酶等分子细节。',
+      steps: [
+        '1958 年 Meselson 和 Stahl 把 DNA 用 ¹⁵N 标记，再转入只含 ¹⁴N 的培养基中培养。他们想回答一个关键问题：复制出的 DNA 是「半保留」还是「全保留」？',
+        '亲代 DNA 两条链都被 ¹⁵N 标记（重链）。转入 ¹⁴N 培养基复制 1 代后离心，你预测会出现哪些条带？先提交预测，再解锁分子复制动画。',
+        '点击「复制 1 代」或拖动复制代数滑块，观察 DNA 分子数量与链的标记：每个分子解旋后，以每一条母链为模板，按碱基互补配对合成一条 ¹⁴N 新链。',
+        '第 n 代共有 2ⁿ 个 DNA 分子；含 ¹⁵N 的母链始终只有最初 2 条，因此第 1 代全部是中带（2 个杂合分子），之后中带始终 2 个、轻带为 2ⁿ − 2 个。',
+        '点击「全保留假说（对照）」：若亲代双链完整保留、只复制出一条全新的双链，那么第 1 代应看到 1 个重带 + 1 个轻带，不出现中带。实际实验只看到中带，从而否定全保留假说。',
+        '迁移：把第 2 代 DNA 继续在 ¹⁴N 培养基中复制到第 3 代，中带仍然存在但比例变小。请算出第 3 代「中带 : 轻带」的分子个数比，并解释中带为什么不会消失。',
+        'DNA 半保留复制：解旋后以每一条母链为模板，按碱基互补配对（A = T、G ≡ C）合成子链；每个子代 DNA 都保留一条母链，因此第 1 代全为中带，第 n 代中带恒为 2 个分子。'
+      ],
+      prediction: {
+        q: '把两条链都被 ¹⁵N 标记的亲代 DNA 转入 ¹⁴N 培养基中复制 1 代，然后进行密度梯度离心。你预测离心管中最可能看到的结果是：',
+        options: [
+          { text: '只有一条中带（每个 DNA 都是一条 ¹⁵N 母链 + 一条 ¹⁴N 新链）', ok: true, fb: '对！半保留复制中亲代两条链分开，各自作为模板合成一条 ¹⁴N 新链；第 1 代 2 个 DNA 都是 ¹⁵N/¹⁴N 杂合分子，密度居中，因此只有中带。' },
+          { text: '一条重带 + 一条轻带（亲代分子完整保留，另合成全新轻链 DNA）', ok: false, fb: '这是「全保留复制」假说的预测。如果是全保留，第 1 代应有 1 个重带分子 + 1 个轻带分子；但 Meselson–Stahl 实验第 1 代只观察到中带，否定了它。' },
+          { text: '只有一条轻带（亲代两条链都分散到新分子中且被 ¹⁴N 全部替换）', ok: false, fb: '若第 1 代只有轻带，说明没有任何 ¹⁵N 母链被保留下来，这与「母链作为模板保留」矛盾；实际结果是中带，而非轻带。' }
+        ],
+        result: '模型结果：第 1 代 2 个 DNA 全部为 ¹⁵N/¹⁴N 杂合分子，离心只出现中带（重带、轻带均为 0）。'
+      },
+      quiz: {
+        q: '半保留复制进行到第 n 代（n ≥ 1）时，含有 ¹⁵N 标记的 DNA 分子数占 DNA 分子总数的比例是：',
+        options: [
+          { text: '2 / 2ⁿ = 1 / 2ⁿ⁻¹', ok: true, fb: '正确！亲代只有 2 条 ¹⁵N 母链，分别保留在 2 个 DNA 分子中，其余分子两条链都是 ¹⁴N；总分子数为 2ⁿ，所以比例为 2/2ⁿ = 1/2ⁿ⁻¹。' },
+          { text: '1 / 2ⁿ', ok: false, fb: '这是把「含 ¹⁵N 的分子数」错当成 1 个了。亲代有 2 条重链，它们分别进入 2 个杂合分子，所以分子数应为 2 个，比例是 2/2ⁿ。' },
+          { text: '1 / 2（每一代都有一半 DNA 含 ¹⁵N）', ok: false, fb: '只有第 1 代是 2/2 = 1 全为中带；第 2 代含 ¹⁵N 的分子为 2/4 = 1/2，第 3 代为 2/8 = 1/4，比例随代数下降。' },
+          { text: '0（¹⁵N 母链会在复制中全部被替换掉）', ok: false, fb: '半保留复制的关键正是母链不被降解、始终保留在子代 DNA 中，所以含 ¹⁵N 的分子一直存在（恒为 2 个）。' }
+        ]
+      }
+    });
+
+    const canvas = document.getElementById('stageCanvas');
+    const ctx = canvas.getContext('2d');
+    const MAX_GEN = 5, AUTO_MS = 1800;
+    const DEFAULT = { gen: 0, hypothesis: 'semi' };
+    const state = Object.assign({}, DEFAULT, { playing: false });
+    let dirty = true;
+
+    const els = {
+      gen: document.getElementById('in-gen'), pvGen: document.getElementById('pv-gen'),
+      tip: document.getElementById('paramTip'), hypTip: document.getElementById('hypTip'),
+      playBtn: document.getElementById('playBtn'), resetBtn: document.getElementById('resetBtn')
+    };
+
+    function buildMolecules(hyp, gen) {
+      let mols = [['H', 'H']];
+      for (let g = 0; g < gen; g++) {
+        const next = [];
+        mols.forEach(function (m) {
+          const a = m[0], b = m[1];
+          if (hyp === 'semi') {
+            next.push([a, 'L']);
+            next.push([b, 'L']);
+          } else {
+            next.push([a, b]);
+            next.push(['L', 'L']);
+          }
+        });
+        mols = next;
+      }
+      return mols;
+    }
+    function bandCounts(mols) {
+      let heavy = 0, hybrid = 0, light = 0;
+      mols.forEach(function (m) {
+        const h = (m[0] === 'H' ? 1 : 0) + (m[1] === 'H' ? 1 : 0);
+        if (h === 2) heavy++; else if (h === 1) hybrid++; else light++;
+      });
+      return { heavy: heavy, hybrid: hybrid, light: light, total: mols.length };
+    }
+
+    function sync() {
+      els.gen.value = state.gen;
+      els.pvGen.textContent = 'n = ' + state.gen + ' · 共 ' + Math.pow(2, state.gen) + ' 个分子';
+      const cnt = bandCounts(buildMolecules(state.hypothesis, state.gen));
+      els.tip.textContent = '第 ' + state.gen + ' 代：总分子数 2^' + state.gen + ' = ' + cnt.total + ' · 中带 ' + cnt.hybrid + ' · 轻带 ' + cnt.light + ' · 重带 ' + cnt.heavy;
+      els.hypTip.textContent = state.hypothesis === 'semi'
+        ? '半保留模型：每个子代 DNA 保留一条母链 + 一条 ¹⁴N 新链；第 1 代全中带，此后中带恒为 2 个。'
+        : '全保留假说：亲代双链完整保留（1 个重带分子），每次复制只产生全新的 ¹⁴N 双链（轻带）；第 1 代会出现重带 + 轻带，与实验结果矛盾。';
+      els.playBtn.textContent = state.playing ? '暂停复制' : '自动复制';
+      els.playBtn.setAttribute('aria-pressed', String(state.playing));
+      document.querySelectorAll('[data-hyp]').forEach(function (b) { b.classList.toggle('is-active', b.dataset.hyp === state.hypothesis); });
+    }
+
+    function updateRep() {
+      const mols = buildMolecules(state.hypothesis, state.gen);
+      const cnt = bandCounts(mols);
+      const n = state.gen, total = cnt.total;
+      const modeName = state.hypothesis === 'semi' ? '半保留复制模型' : '全保留假说对照';
+      document.getElementById('repPhenomenon').textContent = '第 ' + n + ' 代（' + modeName + '）：共 ' + total + ' 个 DNA 分子；中带 ' + cnt.hybrid + ' 个，轻带 ' + cnt.light + ' 个，重带 ' + cnt.heavy + ' 个。';
+      const heavyStrands = cnt.heavy * 2 + cnt.hybrid;
+      document.getElementById('repNumeric').textContent = 'n=' + n + ' · 总分子数 2^' + n + '=' + total + ' · 中带=' + cnt.hybrid + ' · 轻带=' + cnt.light + ' · 重带=' + cnt.heavy + ' · ¹⁵N 链 ' + heavyStrands + '/' + (total * 2) + ' 条';
+      let formula, verbal;
+      if (state.hypothesis === 'semi') {
+        if (n === 0) {
+          formula = '亲代：1 个 ¹⁵N/¹⁵N 分子 → 重带 1';
+          verbal = '亲代 DNA 两条链都被 ¹⁵N 标记，密度最大，离心后只在管底附近形成重带。';
+        } else if (n === 1) {
+          formula = '第 1 代：总数 2；中带 min(2, 2)=2；轻带 2 − 2 = 0';
+          verbal = '第 1 代全部是中带：每个子代 DNA 都保留一条 ¹⁵N 母链、新合成一条 ¹⁴N 轻链。';
+        } else if (n === 2) {
+          formula = '第 n 代：总数 2ⁿ；中带 min(2, 2ⁿ)=2；轻带 2ⁿ − 2';
+          verbal = '第 2 代：2 个中带 + 2 个轻带，中带:轻带 = 1:1；中带没有消失，但比例降到 1/2。';
+        } else {
+          formula = '总数 2ⁿ；中带 min(2, 2ⁿ)=2；轻带 2ⁿ − 2；重带 0';
+          verbal = '第 ' + n + ' 代：中带恒为 2 个、轻带 ' + cnt.light + ' 个，中带:轻带 = 1:' + (cnt.light / 2) + '；中带比例 2/2ⁿ 越来越小但始终存在。';
+        }
+      } else {
+        if (n === 0) {
+          formula = '亲代：1 个 ¹⁵N/¹⁵N 分子 → 重带 1';
+          verbal = '亲代只有 1 个重带分子，与半保留模型相同。';
+        } else {
+          formula = '全保留假说：重带 1（亲代完整保留）；轻带 2ⁿ − 1；中带 0';
+          verbal = '全保留假说预测第 ' + n + ' 代：1 个重带 + ' + cnt.light + ' 个轻带，始终不出现中带——与第 1 代只看到中带的实验事实矛盾。';
+        }
+      }
+      document.getElementById('repFormula').textContent = formula;
+      document.getElementById('repVerbal').textContent = verbal;
+    }
+
+    function drawTubeBands(x, y0, y1, tubeW, cnt) {
+      const total = Math.max(1, cnt.total);
+      const pos = [
+        { key: 'light', y: y0 + (y1 - y0) * 0.26, color: COL.light, title: '轻带 ¹⁴N/¹⁴N', label: '轻带', count: cnt.light },
+        { key: 'hybrid', y: y0 + (y1 - y0) * 0.52, color: '#e879f9', title: '中带 ¹⁵N/¹⁴N', label: '中带', count: cnt.hybrid },
+        { key: 'heavy', y: y0 + (y1 - y0) * 0.80, color: COL.heavy, title: '重带 ¹⁵N/¹⁵N', label: '重带', count: cnt.heavy }
+      ];
+      pos.forEach(function (b) {
+        const frac = b.count / total;
+        const thick = b.count > 0 ? Math.max(6, Math.min(18, 7 + 16 * Math.pow(frac, 0.7))) : 3;
+        const bw = tubeW - 10;
+        ctx.save();
+        if (b.count > 0) {
+          ctx.shadowColor = b.color; ctx.shadowBlur = 14;
+          ctx.fillStyle = b.color; ctx.globalAlpha = 0.92;
+          ctx.beginPath();
+          if (ctx.roundRect) ctx.roundRect(x - bw / 2, b.y - thick / 2, bw, thick, thick / 2);
+          else ctx.rect(x - bw / 2, b.y - thick / 2, bw, thick);
+          ctx.fill();
+          ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+          ctx.fillStyle = 'rgba(255,255,255,0.35)';
+          ctx.fillRect(x - bw / 2 + 5, b.y - thick / 2 + 2, bw - 10, 2);
+        } else {
+          ctx.strokeStyle = 'rgba(155,178,189,0.35)'; ctx.setLineDash([3, 4]); ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(x - bw / 2, b.y); ctx.lineTo(x + bw / 2, b.y); ctx.stroke();
+        }
+        ctx.restore();
+        // 右侧标签
+        const lx = x + tubeW / 2 + 8;
+        ctx.save();
+        ctx.font = '600 11px sans-serif';
+        ctx.fillStyle = b.count > 0 ? b.color : 'rgba(155,178,189,0.55)';
+        ctx.fillText(b.label, lx, b.y - 2);
+        ctx.font = '700 13px ui-monospace, Consolas, monospace';
+        ctx.fillStyle = b.count > 0 ? COL.white : 'rgba(155,178,189,0.55)';
+        ctx.fillText(String(b.count) + ' 个', lx, b.y + 14);
+        ctx.restore();
+      });
+    }
+
+    function draw() {
+      const fit = LessonShell.fit(canvas);
+      const w = fit.w, h = fit.h, dpr = fit.dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      const mols = buildMolecules(state.hypothesis, state.gen);
+      const cnt = bandCounts(mols);
+      const n = state.gen;
+
+      // 右侧离心管区域宽度
+      const rightW = w < 600 ? 96 : 140;
+      const tubeW = w < 600 ? 34 : 46;
+      const tubeCx = w - rightW + (w < 600 ? 24 : 40);
+      const areaLeft = 18, areaRight = w - rightW - 12;
+      const top = 70, bottom = h - 30;
+      const areaW = areaRight - areaLeft, areaH = bottom - top;
+
+      // 左侧说明
+      ctx.save();
+      ctx.fillStyle = 'rgba(79,220,247,0.9)'; ctx.font = '600 12px ui-monospace, Consolas, monospace';
+      ctx.fillText('第 ' + n + ' 代 · 共 2^' + n + ' = ' + cnt.total + ' 个 DNA 分子 · ' + (state.hypothesis === 'semi' ? '半保留复制' : '全保留假说（对照）'), areaLeft + 4, 68);
+      let note;
+      if (state.hypothesis === 'semi') note = n === 0 ? '亲代：两条 ¹⁵N 重链' : (n === 1 ? '第 1 代：全部为 ¹⁵N/¹⁴N 杂合分子（中带）' : '2 个杂合分子（中带）+ ' + cnt.light + ' 个 ¹⁴N/¹⁴N 分子（轻带）');
+      else note = n === 0 ? '亲代：两条 ¹⁵N 重链' : '1 个亲代重带分子 + ' + cnt.light + ' 个全新 ¹⁴N 轻带分子（不出现中带）';
+      ctx.fillStyle = 'rgba(240,247,249,0.78)'; ctx.font = '11px sans-serif';
+      ctx.fillText(note, areaLeft + 4, 86);
+      ctx.restore();
+
+      // 分子网格布局
+      const N = mols.length;
+      let cols = N <= 2 ? N : N <= 4 ? 2 : N <= 16 ? 4 : 8;
+      const maxCols = areaW < 300 ? 4 : 8;
+      if (cols > maxCols) cols = Math.min(maxCols, Math.ceil(Math.sqrt(N)));
+      const rows = Math.ceil(N / cols);
+      const gridTop = top + 28, gridH = Math.max(30, areaH - 32);
+      const cellW = areaW / cols, cellH = Math.max(28, gridH / rows);
+      mols.forEach(function (m, i) {
+        const col = i % cols, row = Math.floor(i / cols);
+        const cx = areaLeft + cellW * (col + 0.5), cy = gridTop + cellH * (row + 0.5);
+        const iw = Math.min(cellW - (cols > 6 ? 8 : 16), 104);
+        const gap = clamp(cellH * 0.24, 5, 14);
+        const x0 = cx - iw / 2, x1 = cx + iw / 2;
+        const topY = cy - gap / 2, botY = cy + gap / 2;
+        // 两条链
+        const topColor = m[0] === 'H' ? COL.heavy : COL.light;
+        const botColor = m[1] === 'H' ? COL.heavy : COL.light;
+        ctx.save();
+        ctx.lineCap = 'round'; ctx.lineWidth = Math.max(2.2, Math.min(4, iw / 22));
+        ctx.strokeStyle = topColor; ctx.beginPath(); ctx.moveTo(x0, topY); ctx.lineTo(x1, topY); ctx.stroke();
+        ctx.strokeStyle = botColor; ctx.beginPath(); ctx.moveTo(x0, botY); ctx.lineTo(x1, botY); ctx.stroke();
+        // 碱基对横档
+        const rungs = Math.max(3, Math.round(iw / 11));
+        ctx.strokeStyle = 'rgba(240,247,249,0.32)'; ctx.lineWidth = 1;
+        for (let r = 0; r < rungs; r++) {
+          const rx = x0 + (iw * (r + 0.5)) / rungs;
+          ctx.beginPath(); ctx.moveTo(rx, topY + 2); ctx.lineTo(rx, botY - 2); ctx.stroke();
+        }
+        ctx.restore();
+      });
+
+      // 离心管
+      ctx.save();
+      const tubeTop = 104, tubeBottom = h - 66;
+      const tubeLeft = tubeCx - tubeW / 2, tubeRight = tubeCx + tubeW / 2;
+      // 管口
+      ctx.strokeStyle = 'rgba(220,238,245,0.7)'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(tubeLeft - 4, tubeTop - 8); ctx.lineTo(tubeLeft - 4, tubeTop);
+      ctx.lineTo(tubeLeft, tubeTop); ctx.moveTo(tubeRight + 4, tubeTop - 8); ctx.lineTo(tubeRight + 4, tubeTop); ctx.lineTo(tubeRight, tubeTop); ctx.stroke();
+      // 管身与圆底
+      ctx.beginPath();
+      ctx.moveTo(tubeLeft, tubeTop); ctx.lineTo(tubeLeft, tubeBottom - tubeW / 2);
+      ctx.arc(tubeCx, tubeBottom - tubeW / 2, tubeW / 2, Math.PI, 0, true);
+      ctx.lineTo(tubeRight, tubeTop);
+      ctx.fillStyle = 'rgba(141,168,255,0.06)'; ctx.fill();
+      ctx.strokeStyle = 'rgba(220,238,245,0.7)'; ctx.lineWidth = 1.6; ctx.stroke();
+      // 密度梯度刻度感（细横线）
+      ctx.strokeStyle = 'rgba(155,178,189,0.18)'; ctx.lineWidth = 1;
+      for (let i = 1; i < 8; i++) {
+        const yy = tubeTop + (tubeBottom - tubeTop) * i / 8;
+        ctx.beginPath(); ctx.moveTo(tubeLeft + 3, yy); ctx.lineTo(tubeRight - 3, yy); ctx.stroke();
+      }
+      ctx.fillStyle = COL.muted; ctx.font = '600 11px sans-serif';
+      ctx.fillText('离心后条带', tubeCx - 30, 82);
+      ctx.fillStyle = 'rgba(155,178,189,0.75)'; ctx.font = '10px sans-serif';
+      ctx.fillText('密度梯度离心（示意）', tubeCx - 46, h - 14);
+      drawTubeBands(tubeCx, tubeTop + 8, tubeBottom - 10, tubeW, cnt);
+      ctx.restore();
+
+      // 分隔线
+      ctx.save();
+      ctx.strokeStyle = 'rgba(130,190,210,0.16)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(w - rightW, 50); ctx.lineTo(w - rightW, h - 12); ctx.stroke();
+      ctx.restore();
+    }
+
+    function setGen(next, opts) {
+      const n = clamp(Math.round(next), 0, MAX_GEN);
+      if (n === MAX_GEN + 1) return;
+      state.gen = n;
+      if (opts && opts.record) shell.recordExplore();
+      sync(); updateRep(); dirty = true;
+    }
+
+    els.gen.addEventListener('input', function () {
+      state.playing = false; state.gen = Number(els.gen.value);
+      shell.recordExplore(); sync(); updateRep(); dirty = true;
+    });
+    document.querySelectorAll('[data-gen-step]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const step = Number(btn.dataset.genStep);
+        state.playing = false;
+        const next = state.gen + step;
+        if (next > MAX_GEN) {
+          setGen(MAX_GEN, { record: true });
+          shell.toast('最多演示到第 ' + MAX_GEN + ' 代（' + Math.pow(2, MAX_GEN) + ' 个分子）');
+        } else {
+          setGen(next, { record: true });
+          shell.toast('推进到第 ' + state.gen + ' 代：共 ' + Math.pow(2, state.gen) + ' 个 DNA 分子');
+        }
+      });
+    });
+    document.querySelectorAll('[data-gen-set]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.playing = false; setGen(Number(btn.dataset.genSet), { record: true });
+        shell.toast('回到亲代：1 个 ¹⁵N/¹⁵N DNA 分子');
+      });
+    });
+    document.querySelectorAll('[data-hyp]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.hypothesis = btn.dataset.hyp; state.playing = false;
+        shell.recordExplore(); sync(); updateRep(); dirty = true;
+        shell.toast(state.hypothesis === 'semi' ? '已切回半保留复制模型' : '全保留假说对照：注意观察条带是否与实验相符');
+      });
+    });
+    els.playBtn.addEventListener('click', function () {
+      if (state.playing) { state.playing = false; sync(); return; }
+      if (state.gen >= MAX_GEN) state.gen = 0;
+      state.playing = true; shell.recordExplore(); sync(); updateRep(); dirty = true;
+    });
+    els.resetBtn.addEventListener('click', function () {
+      Object.assign(state, DEFAULT, { playing: false });
+      shell.recordExplore(); sync(); updateRep(); dirty = true;
+      shell.toast('已复位：亲代 DNA · 半保留复制模型');
+    });
+    canvas.addEventListener('keydown', function (e) {
+      if (!['ArrowLeft', 'ArrowRight', ' '].includes(e.key)) return;
+      e.preventDefault();
+      if (e.key === ' ') { els.playBtn.click(); return; }
+      state.playing = false;
+      setGen(state.gen + (e.key === 'ArrowRight' ? 1 : -1), { record: true });
+    });
+    window.addEventListener('resize', function () { dirty = true; });
+
+    let lastTime = performance.now(), acc = 0;
+    function tick(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      if (state.playing && !document.hidden) {
+        acc += dt * 1000;
+        if (acc >= AUTO_MS) {
+          acc = 0;
+          if (state.gen >= MAX_GEN) { state.playing = false; sync(); }
+          else { setGen(state.gen + 1, { record: true }); if (state.gen >= MAX_GEN) { state.playing = false; sync(); } }
+        }
+      } else { acc = 0; }
+      if (dirty) { draw(); dirty = false; }
+      requestAnimationFrame(tick);
+    }
+
+    sync(); updateRep();
+    requestAnimationFrame(tick);
+  })();
+  </script>
+</body>
+</html>

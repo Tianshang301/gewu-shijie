@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="格物视界精做课时：直线与圆的位置关系，几何法（d 与 r）与代数法（判别式 Δ）对照。">
+  <title>直线与圆：距离一比较，位置就知道？ · 格物视界</title>
+  <link rel="stylesheet" href="lesson-ui.css">
+</head>
+<body data-subject="math">
+  <a class="skip-link" href="#lessonShell">跳到课时主体</a>
+
+  <header class="lesson-header">
+    <div class="lesson-header-inner">
+      <a class="lesson-brand" href="../index.html#studentHome" aria-label="返回格物视界学习首页">
+        <svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect x="2" y="2" width="32" height="32" stroke="currentColor" stroke-width="1.5"/><circle cx="18" cy="18" r="8" stroke="currentColor" stroke-width="1.5"/><path d="M18 2v32M2 18h32" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3"/><circle cx="26" cy="12" r="2.5" fill="currentColor"/></svg>
+        <span><span class="brand-text">格物视界</span><small>STEM VISUAL ATLAS · LESSON</small></span>
+      </a>
+      <div class="lesson-meta">
+        <span class="subject-tag">数学 · 选择性必修一</span>
+        <span class="lesson-id">MATH-XB1-LINECIRC-01</span>
+        <a class="lesson-back" href="../index.html#studentHome">← <span class="back-text">返回学习首页</span></a>
+      </div>
+    </div>
+  </header>
+
+  <main class="lesson-main">
+    <section class="lesson-hero" aria-labelledby="lessonTitle">
+      <div>
+        <div class="eyebrow">LINE &amp; CIRCLE · 直线与圆的位置关系</div>
+        <h1 id="lessonTitle">直线与圆：<br>距离一比较，位置就知道？</h1>
+        <p class="lead">圆心到直线的距离 d 与半径 r 一比，就能判断直线是穿过圆、擦过圆还是完全在圆外；把直线方程代入圆方程，判别式 Δ 的符号会给出同一个答案。拖动 k、b、r，同时盯住这两种方法。</p>
+      </div>
+      <aside class="lesson-goal" aria-label="学习目标">
+        <strong>学完你能</strong>
+        <ul>
+          <li>用几何法 d 与 r 判断直线与圆相交、相切、相离；</li>
+          <li>用代数法联立方程、由 Δ 的符号得到同一结论；</li>
+          <li>在相交时求弦长，并解释斜率不存在时的竖直直线情形。</li>
+        </ul>
+      </aside>
+    </section>
+
+    <section class="lesson-shell" id="lessonShell" aria-label="直线与圆位置关系交互课时">
+      <div class="lesson-topbar">
+        <div class="phase-tabs" id="phaseTabs"></div>
+        <div class="lesson-actions">
+          <button class="tool-btn" id="resetBtn" type="button" title="恢复标准参数">复位模型</button>
+          <span class="status-chip" id="lessonStatus"></span>
+        </div>
+      </div>
+      <div class="coach-bar">
+        <span class="coach-step" id="coachStep"></span>
+        <p id="coachText"></p>
+      </div>
+
+      <div class="lesson-grid">
+        <div class="stage-col">
+          <div class="stage-head">
+            <span class="stage-title">圆 x² + y² = r² 与直线 y = kx + b（或 x = b）</span>
+            <span class="stage-pill">CANVAS 2D · 几何法 ↔ 代数法</span>
+          </div>
+          <div class="stage-wrap" id="stageWrap">
+            <canvas id="stageCanvas" tabindex="0" aria-label="直线与圆位置关系画布：显示圆、直线、圆心到直线的距离 d、公共点与判别式。方向键可移动直线和改变斜率。"></canvas>
+            <div class="stage-legend" id="legend"></div>
+            <div class="stage-hint" id="stageHint"></div>
+          </div>
+          <div class="rep-bar">
+            <div class="rep-cell"><div class="rep-label">01 · 图像 / 现象</div><div class="rep-value" id="repPhenomenon"></div></div>
+            <div class="rep-cell"><div class="rep-label">02 · 数值读数</div><div class="rep-value mono" id="repNumeric"></div></div>
+            <div class="rep-cell"><div class="rep-label">03 · 符号公式</div><div class="rep-value formula" id="repFormula"></div></div>
+            <div class="rep-cell"><div class="rep-label">04 · 一句话规律</div><div class="rep-value" id="repVerbal"></div></div>
+          </div>
+        </div>
+
+        <aside class="inspector" aria-label="参数、预设与自检">
+          <div id="predictionMount"></div>
+
+          <div class="panel">
+            <div class="panel-title">直线与圆参数</div>
+            <div class="param-row" id="row-k">
+              <div class="param-label"><label for="in-k">斜率 k（y = kx + b）</label><span class="param-value" id="pv-k"></span></div>
+              <input id="in-k" type="range" min="-2.5" max="2.5" step="0.05" value="0.75">
+            </div>
+            <div class="param-row">
+              <div class="param-label"><label for="in-b" id="label-b">截距 b（y = kx + b）</label><span class="param-value" id="pv-b"></span></div>
+              <input id="in-b" type="range" min="-7" max="7" step="0.05" value="2.5">
+            </div>
+            <div class="param-row">
+              <div class="param-label"><label for="in-r">圆半径 r（x² + y² = r²）</label><span class="param-value" id="pv-r"></span></div>
+              <input id="in-r" type="range" min="1" max="5" step="0.05" value="3">
+            </div>
+            <p class="tip-text" id="paramTip"></p>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title">直线形态</div>
+            <div class="seg-row" role="group" aria-label="直线是否竖直">
+              <button class="dark-btn is-active" type="button" data-vertical="0">斜截式 y = kx + b</button>
+              <button class="dark-btn" type="button" data-vertical="1">竖直 x = b（k 不存在）</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title">对照预设</div>
+            <div class="preset-grid">
+              <button class="dark-btn" type="button" data-preset="intersect">相交 · d &lt; r</button>
+              <button class="dark-btn" type="button" data-preset="tangent">相切 · d = r</button>
+              <button class="dark-btn" type="button" data-preset="separate">相离 · d &gt; r</button>
+              <button class="dark-btn" type="button" data-preset="through">直线过圆心</button>
+              <button class="dark-btn" type="button" data-preset="vtan">竖直相切 x = 3</button>
+              <button class="dark-btn" type="button" data-preset="vsec">竖直相割 x = 1.5</button>
+            </div>
+          </div>
+
+          <div id="quizMount"></div>
+        </aside>
+      </div>
+
+      <div class="boundary-note" id="boundaryNote"></div>
+      <div class="lesson-footer">
+        <span>格物视界 · 高中数学 · 精做课时 · MATH-XB1-LINECIRC-01</span>
+        <a href="../index.html#studentHome">返回学习首页</a>
+      </div>
+    </section>
+  </main>
+
+  <script src="lesson-shell.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    const COL = LessonShell.COL, fmt = LessonShell.fmt, clamp = LessonShell.clamp;
+
+    const shell = LessonShell.init({
+      lessonId: 'MATH-XB1-LINECIRC-01',
+      title: '直线与圆：距离一比较，位置就知道？',
+      legend: '<span class="legend-pill"><i class="legend-line" style="background:' + COL.cyan + '"></i>圆 x² + y² = r²</span>' +
+        '<span class="legend-pill"><i class="legend-line" style="background:' + COL.gold + '"></i>直线</span>' +
+        '<span class="legend-pill"><i class="legend-line" style="background:' + COL.coral + '"></i>距离 d = |OH|</span>' +
+        '<span class="legend-pill"><i class="legend-dot" style="background:' + COL.mint + '"></i>公共点 / 弦</span>',
+      hint: '拖动右侧滑杆或点预设 · 画布聚焦后 ←→ 移动直线、↑↓ 调整斜率',
+      boundary: '圆固定为以原点为圆心的标准圆 x² + y² = r²；直线取斜截式 y = kx + b 或竖直直线 x = b；只讨论平面内一条直线与一个圆的位置关系；图中坐标与长度为等比例真实缩放，未作视觉夸张。',
+      steps: [
+        '一艘船在圆形警戒区内沿直线航行，控制塔只知道圆心和半径。怎样不画图，只用两个量就判断这条航线会不会穿过警戒圆？',
+        '先别拖滑杆：半径 r 不变，把直线从圆外逐渐平移到圆心。你预测公共点个数会怎样随 d 与 r 的大小关系变化？先提交你的预测，再解锁观察。',
+        '拖动斜率 k、截距 b 或半径 r，也可以切换「竖直直线 x = b」和点击预设。盯住三样东西：直线与圆的位置、公共点个数、圆心到直线的距离 d。',
+        '几何法：圆心到直线的距离 d 与半径 r 比较——d < r 相交、d = r 相切、d > r 相离。代数法：联立后得一元二次方程，看判别式 Δ 的符号。两种方法的结论必须一致。',
+        '点「相切 · d = r」预设：观察 d 与 r 恰好相等、Δ = 0、只有一个公共点。再把 b 稍微增大或减小，看看直线怎样从相切切换为相离或相交；切线与半径垂直吗？',
+        '迁移：圆 x² + y² = 25 与直线 3x + 4y − 15 = 0。先用距离公式求 d 并与 r = 5 比较判断位置，再用弦长公式求公共点间距离。',
+        '直线与圆的位置关系只由「圆心到直线的距离 d」与半径 r 的大小关系决定（或由联立方程的 Δ 符号决定）：d < r ⇔ Δ > 0 相交，d = r ⇔ Δ = 0 相切，d > r ⇔ Δ < 0 相离。'
+      ],
+      prediction: {
+        q: '圆的半径 r 不变，把一条直线从圆外逐渐平行移动到圆心。在距离 d 从大于 r 变到小于 r 的过程中，你预测公共点个数怎样变化？',
+        options: [
+          { text: 'd > r 时 0 个 → d = r 时 1 个 → d < r 时 2 个', ok: true, fb: '对！d 是圆心到直线的距离：直线在圆外时 d > r 无公共点；恰相切时 d = r 只有 1 个公共点；进入圆内后 d < r，与圆交于 2 点。' },
+          { text: 'd > r 时 2 个 → d = r 时 1 个 → d < r 时 0 个', ok: false, fb: '反了：d 越大直线离圆心越远，应该先是 0 个公共点；d 越小越靠近圆心，最后与圆相交于 2 点。' },
+          { text: '只要直线不穿过圆心，就始终没有公共点', ok: false, fb: '直线不必穿过圆心也能与圆相交：只要圆心到直线的距离 d 小于半径 r，就会有两个公共点；只有 d > r 时才没有公共点。' }
+        ],
+        result: '模型结果：d > r 相离（0 个公共点）→ d = r 相切（1 个公共点）→ d < r 相交（2 个公共点）。'
+      },
+      quiz: {
+        q: '圆 x² + y² = 25 与直线 3x + 4y − 15 = 0 的位置关系及公共点情况是：',
+        options: [
+          { text: '相交，弦长为 8', ok: true, fb: '正确！d = |−15| / √(3² + 4²) = 15 / 5 = 3 < r = 5，所以相交；弦长 = 2√(r² − d²) = 2√(25 − 9) = 8。' },
+          { text: '相切，只有一个公共点', ok: false, fb: '距离算错了：d = 3，而半径 r = 5，d < r 而不是 d = r。直线穿过了圆，因此相交于两点。' },
+          { text: '相离，没有公共点', ok: false, fb: 'd = 3 小于 r = 5，距离比半径小，直线与圆相交；只有 d > r 时才是相离。代数法代入后 Δ > 0 也说明有两个交点。' }
+        ]
+      }
+    });
+
+    const canvas = document.getElementById('stageCanvas');
+    const ctx = canvas.getContext('2d');
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const DEFAULT = { k: 0.75, b: 2.5, r: 3.0, vertical: false };
+    const state = Object.assign({}, DEFAULT);
+    const EPS = 2e-3;
+
+    const els = {
+      k: document.getElementById('in-k'), b: document.getElementById('in-b'), r: document.getElementById('in-r'),
+      pvK: document.getElementById('pv-k'), pvB: document.getElementById('pv-b'), pvR: document.getElementById('pv-r'),
+      labelB: document.getElementById('label-b'), rowK: document.getElementById('row-k'),
+      tip: document.getElementById('paramTip'), resetBtn: document.getElementById('resetBtn')
+    };
+
+    function geom() {
+      const { k, b, r, vertical } = state;
+      const d = vertical ? Math.abs(b) : Math.abs(b) / Math.hypot(1, k);
+      const diff = d - r;
+      const kind = Math.abs(diff) < EPS ? 'tangent' : (diff < 0 ? 'intersect' : 'separate');
+      const delta = vertical ? 4 * (r * r - b * b) : 4 * ((1 + k * k) * r * r - b * b);
+      const deltaShow = kind === 'tangent' && Math.abs(delta) < 0.06 ? 0 : delta;
+      let foot = { x: 0, y: 0 };
+      if (vertical) foot = { x: b, y: 0 };
+      else {
+        foot.x = -k * b / (1 + k * k);
+        foot.y = b / (1 + k * k);
+      }
+      const pts = [];
+      if (kind !== 'separate') {
+        if (vertical) {
+          const dy = Math.sqrt(Math.max(0, r * r - b * b));
+          pts.push({ x: b, y: dy });
+          if (kind === 'intersect') pts.push({ x: b, y: -dy });
+        } else {
+          const h = Math.sqrt(Math.max(0, (r * r - d * d) / (1 + k * k)));
+          pts.push({ x: foot.x + h, y: foot.y + k * h });
+          if (kind === 'intersect') pts.push({ x: foot.x - h, y: foot.y - k * h });
+        }
+      }
+      const chord = kind === 'intersect' ? 2 * Math.sqrt(Math.max(0, r * r - d * d)) : 0;
+      return { d, kind, delta, deltaShow, foot, pts, chord, diff };
+    }
+
+    function kindLabel(kind) {
+      return kind === 'intersect' ? '相交（2 个公共点）' : kind === 'tangent' ? '相切（1 个公共点）' : '相离（0 个公共点）';
+    }
+    function kindColor(kind) {
+      return kind === 'intersect' ? COL.mint : kind === 'tangent' ? COL.gold : COL.coral;
+    }
+
+    function sync() {
+      els.k.value = state.k;
+      els.b.value = state.b;
+      els.r.value = state.r;
+      els.k.disabled = state.vertical;
+      els.rowK.style.opacity = state.vertical ? '0.45' : '1';
+      els.labelB.textContent = state.vertical ? '位置 b（竖直直线 x = b）' : '截距 b（y = kx + b）';
+      els.pvK.textContent = state.vertical ? 'k 不存在' : 'k = ' + fmt(state.k, 2);
+      els.pvB.textContent = (state.vertical ? 'x = ' : 'b = ') + fmt(state.b, 2);
+      els.pvR.textContent = 'r = ' + fmt(state.r, 2);
+      const g = geom();
+      els.tip.textContent = 'd = ' + fmt(g.d, 3) + '，r = ' + fmt(state.r, 2) + '，r − d = ' + fmt(state.r - g.d, 3) +
+        '；Δ = ' + fmt(g.deltaShow, 2) + '；位置关系：' + kindLabel(g.kind) + '。';
+      document.querySelectorAll('[data-vertical]').forEach(function (btn) {
+        btn.classList.toggle('is-active', (btn.dataset.vertical === '1') === state.vertical);
+      });
+    }
+
+    function updateRep() {
+      const { k, b, r, vertical } = state;
+      const g = geom();
+      const d = g.d, kind = g.kind;
+      const relation = kind === 'intersect'
+        ? 'd = ' + fmt(d, 2) + ' < r = ' + fmt(r, 2) + '：直线穿过圆，有两个公共点（割线），弦长 = 2√(r² − d²) = ' + fmt(g.chord, 2) + '。'
+        : kind === 'tangent'
+          ? 'd = ' + fmt(d, 2) + ' = r = ' + fmt(r, 2) + '：直线与圆恰好相切，只有一个公共点，半径 OH 垂直于切线。'
+          : 'd = ' + fmt(d, 2) + ' > r = ' + fmt(r, 2) + '：直线与圆没有公共点，直线全部在圆外。';
+      document.getElementById('repPhenomenon').textContent = relation;
+
+      let numeric;
+      if (vertical) {
+        numeric = '直线 x = ' + fmt(b, 2) + '；r = ' + fmt(r, 2) + '；d = |b| = ' + fmt(d, 2) +
+          '；Δ = 4(r² − b²) = ' + fmt(g.deltaShow, 2) + '（方程 y² = ' + fmt(r * r - b * b, 2) + '）';
+      } else {
+        numeric = 'k = ' + fmt(k, 2) + '，b = ' + fmt(b, 2) + '，r = ' + fmt(r, 2) +
+          '；d = |b|/√(1 + k²) = ' + fmt(d, 3) + '；r − d = ' + fmt(r - d, 3) +
+          '；Δ = 4[(1 + k²)r² − b²] = ' + fmt(g.deltaShow, 2) + '（一元二次方程 ' +
+          (1 + k * k).toFixed(2) + 'x² + ' + fmt(2 * k * b, 2) + 'x + ' + fmt(b * b - r * r, 2) + ' = 0）';
+      }
+      document.getElementById('repNumeric').textContent = numeric;
+
+      document.getElementById('repFormula').textContent = vertical
+        ? 'd = |b|；直线与圆：比较 d 与 r ⇔ 看 Δ = 4(r² − b²) 的符号（代入 x = b 得 y² = r² − b²）'
+        : 'd = |b| / √(1 + k²)；d < r ⇔ Δ > 0 相交；d = r ⇔ Δ = 0 相切；d > r ⇔ Δ < 0 相离';
+
+      let verbal;
+      if (kind === 'intersect') verbal = vertical
+        ? '竖直直线 x = ' + fmt(b, 2) + ' 穿过圆：|b| < r，代入得 y² > 0，有两个交点；几何法 d < r 与 Δ > 0 一致。'
+        : 'd < r（Δ > 0）：直线与圆相交于两点。两法一致——几何法比距离与半径，代数法看判别式符号；弦长 2√(r² − d²)。';
+      else if (kind === 'tangent') verbal = vertical
+        ? '竖直直线 x = ' + fmt(b, 2) + ' 与圆相切：|b| = r，代入得 y² = 0 只有一解；几何法 d = r 与 Δ = 0 一致。'
+        : 'd = r（Δ = 0）：直线与圆相切于唯一的点，圆心到切点的半径垂直于切线；几何法与代数法结论一致。';
+      else verbal = vertical
+        ? '竖直直线 x = ' + fmt(b, 2) + ' 在圆外：|b| > r，方程 y² = r² − b² < 0 无实根，与 d > r 一致。'
+        : 'd > r（Δ < 0）：直线与圆相离，没有公共点；方程无实根，与几何法 d > r 的结论一致。';
+      document.getElementById('repVerbal').textContent = verbal;
+    }
+
+    function draw() {
+      const fit = LessonShell.fit(canvas);
+      const w = fit.w, h = fit.h, dpr = fit.dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      const VIEW = 7.2;
+      const scale = Math.min(w, h) / (2 * VIEW);
+      const cx = w / 2, cy = h / 2;
+      const X = function (x) { return cx + x * scale; };
+      const Y = function (y) { return cy - y * scale; };
+      const g = geom();
+      const { r, k, b, vertical } = state;
+
+      // 网格与坐标轴
+      ctx.lineWidth = 1;
+      for (let i = -12; i <= 12; i++) {
+        const gx = X(i), gy = Y(i);
+        if (gx > -1 && gx < w + 1) {
+          ctx.strokeStyle = i === 0 ? 'rgba(190,230,245,0.28)' : 'rgba(120,170,190,0.11)';
+          ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+        }
+        if (gy > -1 && gy < h + 1) {
+          ctx.strokeStyle = i === 0 ? 'rgba(190,230,245,0.28)' : 'rgba(120,170,190,0.11)';
+          ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+        }
+      }
+      // 刻度数字（坐标轴）
+      ctx.fillStyle = COL.muted; ctx.font = '10px ui-monospace, monospace';
+      for (let i = -6; i <= 6; i++) {
+        if (i === 0) continue;
+        if (X(i) > 20 && X(i) < w - 20) ctx.fillText(String(i), X(i) - 5, Y(0) + 14);
+        if (Y(i) > 20 && Y(i) < h - 20) ctx.fillText(String(i), X(0) + 5, Y(i) + 3);
+      }
+      ctx.fillText('x', w - 16, Y(0) - 6);
+      ctx.fillText('y', X(0) + 8, 14);
+
+      // 圆
+      ctx.beginPath();
+      ctx.arc(X(0), Y(0), r * scale, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(79,220,247,0.075)';
+      ctx.fill();
+      ctx.strokeStyle = COL.cyan; ctx.lineWidth = 2.4; ctx.stroke();
+
+      // 圆内圆心 O
+      ctx.fillStyle = COL.text || '#f0f7f9';
+      ctx.beginPath(); ctx.arc(X(0), Y(0), 3.5, 0, Math.PI * 2); ctx.fill();
+      ctx.font = '12px ui-monospace, monospace';
+      ctx.fillText('O', X(0) + 8, Y(0) + 16);
+
+      // 直线
+      ctx.strokeStyle = COL.gold; ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      if (vertical) {
+        ctx.moveTo(X(b), 0); ctx.lineTo(X(b), h);
+      } else {
+        const xw = (w / 2 + 30) / scale + 1;
+        const x1 = -xw, x2 = xw;
+        ctx.moveTo(X(x1), Y(k * x1 + b));
+        ctx.lineTo(X(x2), Y(k * x2 + b));
+      }
+      ctx.stroke();
+
+      // 垂线段 O -> H
+      ctx.strokeStyle = COL.coral; ctx.lineWidth = 1.8; ctx.setLineDash([6, 5]);
+      ctx.beginPath(); ctx.moveTo(X(0), Y(0)); ctx.lineTo(X(g.foot.x), Y(g.foot.y)); ctx.stroke();
+      ctx.setLineDash([]);
+      // H 点
+      ctx.fillStyle = COL.coral;
+      ctx.beginPath(); ctx.arc(X(g.foot.x), Y(g.foot.y), 4, 0, Math.PI * 2); ctx.fill();
+      // 直角标记（非相离且垂足可见时）
+      {
+        const fx = g.foot.x, fy = g.foot.y;
+        const dirx = vertical ? 0 : 1, diry = vertical ? 1 : k;
+        const len = Math.hypot(dirx, diry) || 1;
+        const ux = (dirx / len) * Math.SQRT1_2 * 0.24, uy = (diry / len) * Math.SQRT1_2 * 0.24;
+        const vx = -fx, vy = -fy;
+        const vlen = Math.hypot(vx, vy) || 1;
+        const ox = (vx / vlen) * 0.24, oy = (vy / vlen) * 0.24;
+        ctx.strokeStyle = 'rgba(255,122,92,0.85)'; ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(X(fx + ux), Y(fy + uy));
+        ctx.lineTo(X(fx + ux + ox), Y(fy + uy + oy));
+        ctx.lineTo(X(fx + ox), Y(fy + oy));
+        ctx.stroke();
+      }
+      // 距离标签
+      if (g.d > 0.08) {
+        const mx = g.foot.x / 2, my = g.foot.y / 2;
+        ctx.fillStyle = COL.coral; ctx.font = '12px ui-monospace, monospace';
+        ctx.fillText('d = ' + fmt(g.d, 2), X(mx) + 8, Y(my) - 6);
+      }
+
+      // 弦 / 公共点
+      if (g.kind === 'intersect' && g.pts.length === 2) {
+        ctx.strokeStyle = 'rgba(126,240,178,0.55)'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(X(g.pts[0].x), Y(g.pts[0].y)); ctx.lineTo(X(g.pts[1].x), Y(g.pts[1].y)); ctx.stroke();
+      }
+      g.pts.forEach(function (p, i) {
+        ctx.fillStyle = COL.mint;
+        ctx.beginPath(); ctx.arc(X(p.x), Y(p.y), 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.font = '12px ui-monospace, monospace';
+        ctx.fillText(g.kind === 'tangent' ? 'T' : (i === 0 ? 'A' : 'B'), X(p.x) + 8, Y(p.y) - 6);
+      });
+      if (g.kind === 'tangent') {
+        ctx.fillStyle = COL.gold; ctx.font = '11px ui-monospace, monospace';
+        ctx.fillText('切点 T（d = r）', X(g.pts[0].x) + 10, Y(g.pts[0].y) + 16);
+      }
+
+      // 状态标签（窄屏放到图例下方，避免与图例重叠）
+      const label = kindLabel(g.kind);
+      const compact = w < 560;
+      ctx.font = '600 ' + (compact ? 12 : 13) + 'px ui-sans-serif, system-ui, sans-serif';
+      const tw = ctx.measureText(label).width + (compact ? 14 : 18);
+      const tagY = compact ? 62 : 14, tagX = w - tw - (compact ? 10 : 14);
+      ctx.fillStyle = 'rgba(15,25,32,0.82)';
+      ctx.fillRect(tagX, tagY, tw, 26);
+      ctx.strokeStyle = kindColor(g.kind); ctx.lineWidth = 1;
+      ctx.strokeRect(tagX, tagY, tw, 26);
+      ctx.fillStyle = kindColor(g.kind);
+      ctx.fillText(label, tagX + (compact ? 7 : 9), tagY + 18);
+
+      // 左下角方法提示（窄屏省略，读数区已同时给出两种方法）
+      if (!compact) {
+        ctx.font = '11px ui-monospace, monospace';
+        ctx.fillStyle = COL.muted;
+        const alg = vertical ? '代数：y² = r² − b²，Δ = ' + fmt(g.deltaShow, 2) : '代数：Δ = ' + fmt(g.deltaShow, 2);
+        ctx.fillText('几何：d = ' + fmt(g.d, 2) + '，r = ' + fmt(r, 2) + '  |  ' + alg, 14, h - 16);
+      }
+    }
+
+    function updateAll() { sync(); updateRep(); draw(); }
+
+    els.k.addEventListener('input', function () {
+      state.k = Number(els.k.value); shell.recordExplore(); updateAll();
+    });
+    els.b.addEventListener('input', function () {
+      state.b = Number(els.b.value); shell.recordExplore(); updateAll();
+    });
+    els.r.addEventListener('input', function () {
+      state.r = Number(els.r.value); shell.recordExplore(); updateAll();
+    });
+    document.querySelectorAll('[data-vertical]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.vertical = btn.dataset.vertical === '1';
+        shell.recordExplore(); updateAll();
+      });
+    });
+    document.querySelectorAll('[data-preset]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const id = btn.dataset.preset;
+        if (id === 'intersect') Object.assign(state, { k: 0.75, b: 2.5, r: 3.0, vertical: false });
+        if (id === 'tangent') Object.assign(state, { k: 0.75, b: 3.75, r: 3.0, vertical: false });
+        if (id === 'separate') Object.assign(state, { k: 0.75, b: 4.5, r: 3.0, vertical: false });
+        if (id === 'through') Object.assign(state, { k: 0.75, b: 0, r: 3.0, vertical: false });
+        if (id === 'vtan') Object.assign(state, { k: 0.75, b: 3.0, r: 3.0, vertical: true });
+        if (id === 'vsec') Object.assign(state, { k: 0.75, b: 1.5, r: 3.0, vertical: true });
+        shell.recordExplore(); updateAll();
+        shell.toast('已应用预设：' + btn.textContent.trim());
+      });
+    });
+    els.resetBtn.addEventListener('click', function () {
+      Object.assign(state, DEFAULT);
+      shell.recordExplore(); updateAll();
+      shell.toast('已恢复标准参数（学习进度保留）');
+    });
+    canvas.addEventListener('keydown', function (e) {
+      if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+      e.preventDefault();
+      if (e.key === 'ArrowLeft') state.b = clamp(state.b - 0.1, -7, 7);
+      if (e.key === 'ArrowRight') state.b = clamp(state.b + 0.1, -7, 7);
+      if (!state.vertical) {
+        if (e.key === 'ArrowUp') state.k = clamp(state.k + 0.05, -2.5, 2.5);
+        if (e.key === 'ArrowDown') state.k = clamp(state.k - 0.05, -2.5, 2.5);
+      } else if (e.key === 'ArrowUp') state.b = clamp(state.b + 0.1, -7, 7);
+      else if (e.key === 'ArrowDown') state.b = clamp(state.b - 0.1, -7, 7);
+      shell.recordExplore(); updateAll();
+    });
+    window.addEventListener('resize', draw);
+
+    sync(); updateRep(); draw();
+  })();
+  </script>
+</body>
+</html>

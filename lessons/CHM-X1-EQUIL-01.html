@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="格物视界精做课时：N₂O₄ ⇌ 2NO₂ 化学平衡、Q 与 K 判据、温度与压强对平衡的影响。">
+  <title>化学平衡移动：为什么颜色会“先深后浅”？ · 格物视界</title>
+  <link rel="stylesheet" href="lesson-ui.css">
+</head>
+<body data-subject="chem">
+  <a class="skip-link" href="#lessonShell">跳到课时主体</a>
+
+  <header class="lesson-header">
+    <div class="lesson-header-inner">
+      <a class="lesson-brand" href="../index.html#studentHome" aria-label="返回格物视界学习首页">
+        <svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect x="2" y="2" width="32" height="32" stroke="currentColor" stroke-width="1.5"/><circle cx="18" cy="18" r="8" stroke="currentColor" stroke-width="1.5"/><path d="M18 2v32M2 18h32" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3"/><circle cx="26" cy="12" r="2.5" fill="currentColor"/></svg>
+        <span><span class="brand-text">格物视界</span><small>STEM VISUAL ATLAS · LESSON</small></span>
+      </a>
+      <div class="lesson-meta">
+        <span class="subject-tag">化学 · 选择性必修1</span>
+        <span class="lesson-id">CHM-X1-EQUIL-01</span>
+        <a class="lesson-back" href="../index.html#studentHome">← <span class="back-text">返回学习首页</span></a>
+      </div>
+    </div>
+  </header>
+
+  <main class="lesson-main">
+    <section class="lesson-hero" aria-labelledby="lessonTitle">
+      <div>
+        <div class="eyebrow">CHEMICAL EQUILIBRIUM · 化学平衡</div>
+        <h1 id="lessonTitle">化学平衡移动：<br>为什么颜色会“先深后浅”？</h1>
+        <p class="lead">N₂O₄(g) ⇌ 2NO₂(g) 达平衡后压缩体积，红棕色瞬间变深——可平衡偏偏向生成无色 N₂O₄ 的方向移动。用 Q 与 K 的比较，读懂“先变深、后变浅、最终仍比原来深”的每一步。</p>
+      </div>
+      <aside class="lesson-goal" aria-label="学习目标">
+        <strong>学完你能</strong>
+        <ul>
+          <li>写出 Q = c²(NO₂)/c(N₂O₄)，并由 Q 与 K 的大小判断反应方向；</li>
+          <li>解释压缩体积瞬间 Q 与 K 的变化，区分“浓度瞬间变化”与“平衡移动”；</li>
+          <li>用温度对 K 的影响说明吸热反应升温时平衡正向移动。</li>
+        </ul>
+      </aside>
+    </section>
+
+    <section class="lesson-shell" id="lessonShell" aria-label="化学平衡 Q 与 K 交互课时">
+      <div class="lesson-topbar">
+        <div class="phase-tabs" id="phaseTabs"></div>
+        <div class="lesson-actions">
+          <button class="tool-btn" id="playBtn" type="button" aria-pressed="true" title="暂停 / 继续平衡弛豫动画">暂停反应</button>
+          <button class="tool-btn" id="resetBtn" type="button" title="恢复标准平衡状态">复位模型</button>
+          <span class="status-chip" id="lessonStatus"></span>
+        </div>
+      </div>
+      <div class="coach-bar">
+        <span class="coach-step" id="coachStep"></span>
+        <p id="coachText"></p>
+      </div>
+
+      <div class="lesson-grid">
+        <div class="stage-col">
+          <div class="stage-head">
+            <span class="stage-title">密闭容器中的 N₂O₄ ⇌ 2NO₂（ΔH = +57.2 kJ/mol）</span>
+            <span class="stage-pill">CANVAS 2D · Q / K 判据</span>
+          </div>
+          <div class="stage-wrap" id="stageWrap">
+            <canvas id="stageCanvas" tabindex="0" aria-label="化学平衡画布：显示容器颜色、微粒示意、Q 与 K 条形对比和平衡移动方向。方向键可调温度。"></canvas>
+            <div class="stage-legend" id="legend"></div>
+            <div class="stage-hint" id="stageHint"></div>
+          </div>
+          <div class="rep-bar">
+            <div class="rep-cell"><div class="rep-label">01 · 图像 / 现象</div><div class="rep-value" id="repPhenomenon"></div></div>
+            <div class="rep-cell"><div class="rep-label">02 · 数值读数</div><div class="rep-value mono" id="repNumeric"></div></div>
+            <div class="rep-cell"><div class="rep-label">03 · 符号公式</div><div class="rep-value formula" id="repFormula"></div></div>
+            <div class="rep-cell"><div class="rep-label">04 · 一句话规律</div><div class="rep-value" id="repVerbal"></div></div>
+          </div>
+        </div>
+
+        <aside class="inspector" aria-label="参数、预设与自检">
+          <div id="predictionMount"></div>
+
+          <div class="panel">
+            <div class="panel-title">条件参数</div>
+            <div class="param-row">
+              <div class="param-label"><label for="in-T">温度 T（K）</label><span class="param-value" id="pv-T"></span></div>
+              <input id="in-T" type="range" min="280" max="360" step="2" value="320">
+            </div>
+            <div class="param-row">
+              <div class="param-label"><label for="in-V">容器体积 V（L）</label><span class="param-value" id="pv-V"></span></div>
+              <input id="in-V" type="range" min="1" max="4" step="0.1" value="2">
+            </div>
+            <div class="seg-row" role="group" aria-label="改变投料" style="margin-top:4px">
+              <button class="dark-btn" type="button" id="addA">加入 N₂O₄ +0.30 mol</button>
+              <button class="dark-btn" type="button" id="addB">加入 NO₂ +0.30 mol</button>
+            </div>
+            <p class="tip-text" id="paramTip"></p>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title">对照预设</div>
+            <div class="preset-grid">
+              <button class="dark-btn" type="button" data-preset="balance">标准平衡 T=320 K, V=2 L</button>
+              <button class="dark-btn" type="button" data-preset="compress">压缩体积 V=1 L</button>
+              <button class="dark-btn" type="button" data-preset="heat">升温 T=350 K</button>
+              <button class="dark-btn" type="button" data-preset="cool">降温 T=290 K</button>
+              <button class="dark-btn" type="button" data-preset="addB">加入 NO₂</button>
+              <button class="dark-btn" type="button" data-preset="addA">加入 N₂O₄</button>
+            </div>
+          </div>
+
+          <div id="quizMount"></div>
+        </aside>
+      </div>
+
+      <div class="boundary-note" id="boundaryNote"></div>
+      <div class="lesson-footer">
+        <span>格物视界 · 高中化学 · 精做课时 · CHM-X1-EQUIL-01</span>
+        <a href="../index.html#studentHome">返回学习首页</a>
+      </div>
+    </section>
+  </main>
+
+  <script src="lesson-shell.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    const COL = LessonShell.COL, fmt = LessonShell.fmt, clamp = LessonShell.clamp;
+
+    const shell = LessonShell.init({
+      lessonId: 'CHM-X1-EQUIL-01',
+      title: '化学平衡移动：为什么颜色会“先深后浅”？',
+      legend: '<span class="legend-pill"><i class="legend-dot" style="background:#c7d6e8"></i>N₂O₄（无色 · 双球）</span>' +
+        '<span class="legend-pill"><i class="legend-dot" style="background:#c2582c"></i>NO₂（红棕色 · 单球）</span>' +
+        '<span class="legend-pill"><i class="legend-line" style="background:' + COL.cyan + '"></i>浓度商 Q</span>' +
+        '<span class="legend-pill"><i class="legend-line" style="background:' + COL.gold + '"></i>平衡常数 K</span>',
+      hint: '拖动 T / V 滑杆或点预设 · 画布聚焦后 ←→ 调温度（每次 2 K）',
+      boundary: '模型以 N₂O₄(g) ⇌ 2NO₂(g)（ΔH = +57.2 kJ/mol）为对象；K 取 298 K 时约 0.14，并按范特霍夫关系近似随温度变化；浓度单位为 mol/L，平衡弛豫按一级指数逼近；红棕色深浅按 c(NO₂) 示意，不代表真实分光光度吸光度；气体视为理想气体，微粒图标为放大示意且不按化学计量精确绘制。',
+      steps: [
+        '注射器里充满红棕色 NO₂ 与无色 N₂O₄ 的平衡混合气。用力把活塞推到底，气体颜色立刻变深——但为什么过一会儿又会变浅？它最终会比原来深还是浅？',
+        '先别拖滑杆：反应 N₂O₄(g) ⇌ 2NO₂(g)（ΔH > 0）在恒温下已达平衡。若迅速把容器体积压缩为原来的一半，你预测颜色怎样变化，最终比原来深还是浅？先提交预测，再解锁。',
+        '拖动温度 T、体积 V 滑杆，或点「加入 N₂O₄ / NO₂」。观察容器颜色、微粒比例、Q 与 K 的条形读数，以及反应正向还是逆向进行。',
+        '浓度商 Q = c²(NO₂) / c(N₂O₄)；平衡常数 K 只随温度改变。Q < K 时反应正向进行，Q > K 时逆向进行，Q = K 时达到平衡（v正 = v逆）。',
+        '点「压缩体积 V = 1 L」：压缩瞬间浓度增大使 Q 立刻升高到大于 K，颜色变深；随后平衡逆向移动生成无色的 N₂O₄，颜色变浅——但只能减弱、不能抵消浓度增大，最终 c(NO₂) 仍比原平衡大。',
+        '再点「升温 T = 350 K」：ΔH > 0，升温使 K 增大，Q < K，平衡正向移动，颜色加深。算一算推导题：K = 0.50 时，2 L 容器中 0.20 mol N₂O₄ 与 0.30 mol NO₂ 的 Q 是多少？',
+        '平衡移动的方向由 Q 与 K 的相对大小决定：升温改变 K（吸热反应 K 增大），压缩体积瞬间改变 Q（K 不变）；平衡总是向减弱这种改变的方向移动（勒夏特列原理），但不能完全抵消。'
+      ],
+      prediction: {
+        q: '恒温密闭容器中，反应 N₂O₄(g) ⇌ 2NO₂(g)（NO₂ 红棕色、N₂O₄ 无色；ΔH > 0）已达平衡。若迅速把容器体积压缩为原来的一半，你预测混合气体颜色如何变化？',
+        options: [
+          { text: '先变深，随后逐渐变浅，但最终仍比压缩前深', ok: true, fb: '对！压缩瞬间 c(NO₂) 增大，颜色立刻变深；同时 Q = c²(NO₂)/c(N₂O₄) 增大到大于 K，平衡向逆反应方向（生成无色的 N₂O₄）移动，颜色又变浅。但平衡移动只能减弱不能抵消浓度增大，最终 c(NO₂) 仍比原平衡大，颜色更深。' },
+          { text: '先变浅，随后逐渐变深，最终比压缩前浅', ok: false, fb: '压缩体积首先使各气体浓度都增大，颜色应立刻变深；随后因为 Q > K，平衡逆向（生成 N₂O₄）移动而变浅，不是先变浅。' },
+          { text: '颜色始终不变，因为温度不变、K 不变', ok: false, fb: 'K 只随温度改变，但压缩体积瞬间使 c(NO₂)、c(N₂O₄) 同时按比例变化，而 Q 的表达式分子是平方、分母是一次，Q 会改变（增大）从而 Q > K，平衡必须移动；浓度和颜色都会变。' }
+        ],
+        result: '模型结果：压缩到一半体积 → 颜色瞬间变深（c(NO₂) 增大）→ Q > K，平衡逆向移动 → 颜色变浅；最终 c(NO₂) 仍大于压缩前，颜色更深。'
+      },
+      quiz: {
+        q: '一定温度下，反应 N₂O₄(g) ⇌ 2NO₂(g) 的 K = 0.50。在 2 L 恒容密闭容器中充入 0.20 mol N₂O₄ 和 0.30 mol NO₂，此时 Q 与反应方向是：',
+        options: [
+          { text: 'Q = 0.225 < K，反应正向进行', ok: true, fb: '正确！c(N₂O₄) = 0.20/2 = 0.10 mol/L，c(NO₂) = 0.30/2 = 0.15 mol/L，Q = 0.15² / 0.10 = 0.225 < 0.50，所以反应正向进行。' },
+          { text: 'Q = 0.225 > K，反应逆向进行', ok: false, fb: '数值算对了，但比较方向反了：0.225 小于 0.50，Q < K，应当正向进行。' },
+          { text: 'Q = 0.90 > K，反应逆向进行', ok: false, fb: '0.90 是把物质的量 0.30 mol 直接当成浓度代入的结果。应先用 c = n/V 除以体积 2 L，Q = 0.15² / 0.10 = 0.225 < K，正向进行。' }
+        ]
+      }
+    });
+
+    const canvas = document.getElementById('stageCanvas');
+    const ctx = canvas.getContext('2d');
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const R_GAS = 8.314, DELTA_H = 57200, K_298 = 0.14;
+    function Kof(T) { return K_298 * Math.exp((DELTA_H / R_GAS) * (1 / 298 - 1 / T)); }
+    function eqB(T, V, Ntot) {
+      const K = Kof(T), b = K * V / 2, c = K * V * Ntot;
+      const nB = (-b + Math.sqrt(b * b + 4 * c)) / 2;
+      return clamp(nB, 0, 2 * Ntot - 1e-6);
+    }
+    function calc(nB, Ntot, V) {
+      const nA = Math.max(1e-7, Ntot - nB / 2);
+      const cB = nB / V, cA = nA / V;
+      return { nA, cA, cB, Q: (cB * cB) / cA };
+    }
+
+    const DEFAULT = { T: 320, V: 2.0, Ntot: 1.0, nB: eqB(320, 2.0, 1.0), playing: !reduceMotion };
+    const state = Object.assign({}, DEFAULT, { paused: reduceMotion });
+    let lastRep = 0;
+
+    const els = {
+      T: document.getElementById('in-T'), V: document.getElementById('in-V'),
+      pvT: document.getElementById('pv-T'), pvV: document.getElementById('pv-V'),
+      tip: document.getElementById('paramTip'), playBtn: document.getElementById('playBtn'), resetBtn: document.getElementById('resetBtn'),
+      addA: document.getElementById('addA'), addB: document.getElementById('addB')
+    };
+
+    function sync() {
+      els.T.value = state.T; els.V.value = state.V;
+      els.pvT.textContent = fmt(state.T, 0) + ' K';
+      els.pvV.textContent = fmt(state.V, 1) + ' L';
+      if (els.playBtn) {
+        els.playBtn.textContent = state.paused ? '继续反应' : '暂停反应';
+        els.playBtn.setAttribute('aria-pressed', String(!state.paused));
+      }
+    }
+
+    function statusOf(Q, K) {
+      const rel = Math.abs(Q - K) / Math.max(K, 1e-9);
+      if (rel < 0.012) return 'eq';
+      return Q < K ? 'forward' : 'reverse';
+    }
+
+    function updateRep() {
+      const K = Kof(state.T), c = calc(state.nB, state.Ntot, state.V);
+      const st = statusOf(c.Q, K);
+      const dirTxt = st === 'eq' ? '已达平衡（v正 = v逆）' : st === 'forward' ? '正向进行（N₂O₄ → 2NO₂，颜色加深）' : '逆向进行（2NO₂ → N₂O₄，颜色变浅）';
+      const tintTxt = c.cB > 0.5 ? '深红棕色' : c.cB > 0.3 ? '红棕色' : c.cB > 0.15 ? '浅红棕色' : '很浅的红棕色';
+
+      document.getElementById('repPhenomenon').textContent =
+        '混合气体呈' + tintTxt + '（c(NO₂) = ' + fmt(c.cB, 3) + ' mol/L）；Q = ' + fmt(c.Q, 3) + '，K = ' + fmt(K, 3) +
+        '，Q ' + (st === 'eq' ? '≈' : st === 'forward' ? '<' : '>') + ' K：' + dirTxt + '。';
+
+      document.getElementById('repNumeric').textContent =
+        'T = ' + fmt(state.T, 0) + ' K，V = ' + fmt(state.V, 1) + ' L；n(N₂O₄) = ' + fmt(c.nA, 3) + ' mol，n(NO₂) = ' + fmt(state.nB, 3) + ' mol；' +
+        'c(N₂O₄) = ' + fmt(c.cA, 3) + ' mol/L，c(NO₂) = ' + fmt(c.cB, 3) + ' mol/L；Q = ' + fmt(c.Q, 3) + '，K = ' + fmt(K, 3) + '。';
+
+      document.getElementById('repFormula').textContent =
+        'Q = c²(NO₂) / c(N₂O₄)；K 只随温度改变（ΔH > 0 时升温 K 增大）；Q < K 正向，Q > K 逆向，Q = K 平衡';
+
+      let verbal;
+      if (st === 'eq') verbal = 'Q = K：正、逆反应速率相等，各组分浓度不再变化，达到平衡。改变 T 会改变 K；压缩体积瞬间 Q 改变而 K 不变。';
+      else if (st === 'forward') verbal = 'Q < K：正反应速率大于逆反应速率，平衡正向移动（生成更多 NO₂，颜色加深），直到 Q 增大到与 K 相等。ΔH > 0，升温使 K 增大也会使 Q < K。';
+      else verbal = 'Q > K：逆反应速率大于正反应速率，平衡逆向移动（生成无色 N₂O₄，颜色变浅），直到 Q 减小到与 K 相等。压缩体积瞬间 Q 增大而 K 不变，故逆向移动；但移动只能减弱不能抵消浓度增大。';
+      document.getElementById('repVerbal').textContent = verbal;
+
+      els.tip.textContent = 'Q = ' + fmt(c.Q, 3) + '，K = ' + fmt(K, 3) + '；' +
+        (st === 'eq' ? '已达平衡。' : st === 'forward' ? 'Q < K，平衡正向移动。' : 'Q > K，平衡逆向移动。') +
+        ' 当前 c(NO₂) = ' + fmt(c.cB, 3) + ' mol/L。';
+    }
+
+    function roundRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    const SLOT_POS = (function () {
+      // 固定 12 个槽位（4 列 × 3 行）并带轻微确定性偏移
+      const arr = [];
+      for (let row = 0; row < 3; row++) for (let col = 0; col < 4; col++) {
+        arr.push({ u: (col + 0.5) / 4, v: (row + 0.5) / 3, j: ((row * 4 + col) % 3 - 1) * 0.035 });
+      }
+      return arr;
+    })();
+
+    function drawVessel(x, y, vw, vh, c, compact) {
+      const pad = compact ? 12 : Math.min(24, vw * 0.08);
+      const strength = clamp(c.cB / 0.85, 0, 1);
+      ctx.save();
+      roundRect(x, y, vw, vh, 8);
+      ctx.fillStyle = 'rgba(20,32,40,0.7)'; ctx.fill();
+      // 气体颜色（红棕色随 c(NO₂) 加深）
+      ctx.fillStyle = 'rgba(164, 63, 27,' + (0.07 + 0.8 * strength) + ')';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(210,235,245,0.55)'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.restore();
+
+      // 容器标签（窄屏放在容器内部上方，避免与图例重叠）
+      ctx.fillStyle = COL.muted; ctx.font = (compact ? '9px' : '11px') + ' ui-monospace, monospace';
+      ctx.fillText('恒容密闭容器 · V = ' + fmt(state.V, 1) + ' L · ' + fmt(state.T, 0) + ' K', x + 10, compact ? y + 13 : y - 8);
+
+      // 微粒图标
+      const nA = c.nA, nB = state.nB, Ntot = state.Ntot;
+      const aCount = clamp(Math.round(nA / Ntot * 6), 0, 6);
+      const bCount = clamp(Math.round(nB / Ntot * 6), 0, 12);
+      const slots = SLOT_POS.slice(0, clamp(aCount + bCount, 1, 12));
+      const innerX = x + pad + (compact ? 14 : 18), innerW = vw - pad * 2 - (compact ? 22 : 24);
+      const innerY = y + pad + (compact ? 22 : 12), innerH = vh - pad * 2 - (compact ? 38 : 34);
+      let idx = 0;
+      const r = clamp(Math.min(innerW / 4, Math.max(8, innerH) / 3) * 0.22, 4, compact ? 6 : 8);
+      function drawA(px, py) {
+        ctx.fillStyle = '#c7d6e8'; ctx.strokeStyle = 'rgba(30,45,55,0.75)'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.arc(px - r * 0.72, py, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(px + r * 0.72, py, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+      function drawB(px, py) {
+        ctx.fillStyle = '#c2582c'; ctx.strokeStyle = 'rgba(255,220,200,0.5)'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.arc(px, py, r * 0.95, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+      for (let i = 0; i < aCount && idx < slots.length; i++, idx++) {
+        const s = slots[idx];
+        drawA(innerX + s.u * innerW + s.j * innerW, innerY + s.v * innerH);
+      }
+      for (let i = 0; i < bCount && idx < slots.length; i++, idx++) {
+        const s = slots[idx];
+        drawB(innerX + s.u * innerW - s.j * innerW, innerY + s.v * innerH);
+      }
+      // 图标 caption
+      ctx.fillStyle = 'rgba(240,247,249,0.72)'; ctx.font = (compact ? '9px' : '10px') + ' ui-monospace, monospace';
+      ctx.fillText(compact ? '双球 = N₂O₄　单球 = NO₂（示意）' : '双球 = N₂O₄　单球 = NO₂（示意，非精确计量）', x + 10, y + vh - (compact ? 6 : 12));
+    }
+
+    function drawPanel(x, y, pw, ph, c, K, st, compact) {
+      ctx.save();
+      roundRect(x, y, pw, ph, 8);
+      ctx.fillStyle = 'rgba(18,30,38,0.82)'; ctx.fill();
+      ctx.strokeStyle = 'rgba(120,170,190,0.3)'; ctx.lineWidth = 1; ctx.stroke();
+      ctx.restore();
+
+      const left = x + 14, usable = pw - 28;
+      ctx.fillStyle = COL.cyan; ctx.font = (compact ? '600 9px' : '600 11px') + ' ui-monospace, monospace';
+      ctx.fillText(compact ? 'Q 与 K 比较' : '反应商 Q 与平衡常数 K 的比较', left, y + (compact ? 13 : 22));
+
+      const maxV = Math.max(c.Q, K, 1e-6) * 1.18;
+      const barX = left + (compact ? 26 : 34), labelGap = compact ? 66 : 84;
+      const barMax = Math.max(30, usable - labelGap), rowH = compact ? 11 : 20;
+      const yK = y + (compact ? 20 : 40), yQ = yK + (compact ? 15 : 32);
+      // K
+      ctx.fillStyle = COL.gold; ctx.font = (compact ? '700 11px' : '700 12px') + ' ui-monospace, monospace';
+      ctx.fillText('K', left, yK + rowH - 2);
+      ctx.fillStyle = 'rgba(255,209,102,0.22)'; ctx.fillRect(barX, yK, barMax, rowH);
+      ctx.fillStyle = COL.gold; ctx.fillRect(barX, yK, barMax * clamp(K / maxV, 0, 1), rowH);
+      ctx.fillStyle = COL.gold; ctx.font = (compact ? '11px' : '12px') + ' ui-monospace, monospace';
+      ctx.fillText(fmt(K, 3), barX + barMax + 8, yK + rowH - 2);
+      // Q
+      const qColor = st === 'eq' ? COL.mint : st === 'forward' ? COL.mint : COL.coral;
+      ctx.fillStyle = qColor; ctx.font = (compact ? '700 11px' : '700 12px') + ' ui-monospace, monospace';
+      ctx.fillText('Q', left, yQ + rowH - 2);
+      ctx.fillStyle = 'rgba(79,220,247,0.12)'; ctx.fillRect(barX, yQ, barMax, rowH);
+      ctx.fillStyle = qColor; ctx.fillRect(barX, yQ, barMax * clamp(c.Q / maxV, 0, 1), rowH);
+      ctx.fillStyle = qColor; ctx.font = (compact ? '11px' : '12px') + ' ui-monospace, monospace';
+      ctx.fillText(fmt(c.Q, 3), barX + barMax + 8, yQ + rowH - 2);
+      // 对比虚线（K 位置）
+      const kPos = barX + barMax * clamp(K / maxV, 0, 1);
+      ctx.strokeStyle = 'rgba(255,209,102,0.55)'; ctx.lineWidth = 1; ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(kPos, yQ - 2); ctx.lineTo(kPos, yQ + rowH + 4); ctx.stroke();
+      ctx.setLineDash([]);
+
+      // 方向块
+      const dy = yQ + rowH + (compact ? 17 : 28);
+      ctx.font = (compact ? '600 11px' : '600 13px') + ' ui-sans-serif, system-ui, sans-serif';
+      const msg = st === 'eq' ? 'Q = K　已达平衡（v正 = v逆）'
+        : st === 'forward' ? 'Q < K　平衡正向移动 →（颜色加深）'
+        : 'Q > K　平衡逆向移动 ←（颜色变浅）';
+      const col2 = st === 'reverse' ? COL.coral : COL.mint;
+      ctx.fillStyle = col2;
+      ctx.fillText(msg, left, dy + 2);
+
+      if (compact) {
+        ctx.fillStyle = COL.muted; ctx.font = '9px ui-monospace, monospace';
+        ctx.fillText('c(NO₂)=' + fmt(c.cB, 3) + ' mol/L · 压缩瞬间 Q 变、K 不变', left, y + ph - 5);
+        return;
+      }
+
+      // 说明行
+      ctx.fillStyle = COL.muted; ctx.font = '11px ui-monospace, monospace';
+      const lines = [
+        '压缩 V：瞬间 c ↑ → Q 变，K 不变；',
+        '升温 T：K 随 T 变（ΔH > 0，K ↑）；',
+        'Q < K 正向 / Q > K 逆向 / Q = K 平衡。'
+      ];
+      lines.forEach(function (t, i) { ctx.fillText(t, left, dy + 28 + i * 18); });
+
+      ctx.fillStyle = COL.muted; ctx.font = '11px ui-monospace, monospace';
+      ctx.fillText('c(NO₂) = ' + fmt(c.cB, 3) + ' mol/L', left, y + ph - 14);
+    }
+
+    function draw() {
+      const fit = LessonShell.fit(canvas);
+      const w = fit.w, h = fit.h, dpr = fit.dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      const K = Kof(state.T), c = calc(state.nB, state.Ntot, state.V), st = statusOf(c.Q, K);
+      const compact = w < 560;
+      if (!compact) {
+        const vx = 22, vy = 86, vw = clamp(w * 0.42, 230, 320), vh = h - 150;
+        drawVessel(vx, vy, vw, vh, c);
+        const px = vx + vw + 22, pw = w - px - 18, py = 86, ph = h - 150;
+        drawPanel(px, py, pw, ph, c, K, st, false);
+      } else {
+        const vx = 18, vy = 66, vw = w - 36, vh = clamp(h * 0.31, 104, 124);
+        drawVessel(vx, vy, vw, vh, c, true);
+        const py = vy + vh + 12, ph = Math.max(86, h - py - 46);
+        drawPanel(18, py, w - 36, ph, c, K, st, true);
+      }
+    }
+
+    function applyState(patch, msg) {
+      Object.assign(state, patch);
+      state.nB = clamp(state.nB, 0, 2 * state.Ntot - 1e-6);
+      shell.recordExplore(); sync(); updateRep(); draw();
+      if (msg) shell.toast(msg);
+    }
+
+    els.T.addEventListener('input', function () {
+      state.T = Number(els.T.value); shell.recordExplore(); sync(); updateRep(); draw();
+    });
+    els.V.addEventListener('input', function () {
+      state.V = Number(els.V.value); shell.recordExplore(); sync(); updateRep(); draw();
+    });
+    els.addA.addEventListener('click', function () {
+      applyState({ Ntot: state.Ntot + 0.30 }, '加入 0.30 mol N₂O₄：c(N₂O₄) 增大使 Q 减小 → Q < K，平衡正向移动');
+    });
+    els.addB.addEventListener('click', function () {
+      applyState({ Ntot: state.Ntot + 0.15, nB: state.nB + 0.30 }, '加入 0.30 mol NO₂：c(NO₂) 增大使 Q 增大 → Q > K，平衡逆向移动');
+    });
+    document.querySelectorAll('[data-preset]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const nEq = eqB(320, 2.0, 1.0);
+        const id = btn.dataset.preset;
+        if (id === 'balance') applyState({ T: 320, V: 2.0, Ntot: 1.0, nB: nEq, paused: false });
+        if (id === 'compress') applyState({ T: 320, V: 1.0, Ntot: 1.0, nB: nEq, paused: false });
+        if (id === 'heat') applyState({ T: 350, V: 2.0, Ntot: 1.0, nB: nEq, paused: false });
+        if (id === 'cool') applyState({ T: 290, V: 2.0, Ntot: 1.0, nB: nEq, paused: false });
+        if (id === 'addB') applyState({ T: 320, V: 2.0, Ntot: 1.15, nB: nEq + 0.30, paused: false });
+        if (id === 'addA') applyState({ T: 320, V: 2.0, Ntot: 1.30, nB: nEq, paused: false });
+        sync(); updateRep(); draw();
+        shell.toast('已应用预设：' + btn.textContent.trim());
+      });
+    });
+    els.resetBtn.addEventListener('click', function () {
+      Object.assign(state, DEFAULT, { paused: reduceMotion });
+      shell.recordExplore(); sync(); updateRep(); draw();
+      shell.toast('已恢复标准平衡状态（学习进度保留）');
+    });
+    els.playBtn.addEventListener('click', function () {
+      state.paused = !state.paused; sync();
+      shell.toast(state.paused ? '已暂停平衡弛豫动画' : '已继续平衡弛豫动画');
+    });
+    canvas.addEventListener('keydown', function (e) {
+      if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+      e.preventDefault();
+      state.T = clamp(state.T + (e.key === 'ArrowRight' ? 2 : -2), 280, 360);
+      shell.recordExplore(); sync(); updateRep(); draw();
+    });
+
+    let lastTime = performance.now();
+    function tick(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      if (!state.paused) {
+        const target = eqB(state.T, state.V, state.Ntot);
+        const diff = target - state.nB;
+        if (Math.abs(diff) > 5e-4) {
+          state.nB += diff * Math.min(1, dt * 2.7);
+        } else if (Math.abs(diff) > 0) {
+          state.nB = target;
+        }
+      }
+      if (now - lastRep > 90) { updateRep(); lastRep = now; }
+      draw();
+      requestAnimationFrame(tick);
+    }
+
+    sync(); updateRep(); draw();
+    requestAnimationFrame(tick);
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="格物视界精做课时：强酸强碱中和滴定曲线、计量点 pH 突跃与指示剂变色范围。">
+  <title>中和滴定：为什么计量点附近 pH 会突然跃变？ · 格物视界</title>
+  <link rel="stylesheet" href="lesson-ui.css">
+</head>
+<body data-subject="chem">
+  <a class="skip-link" href="#lessonShell">跳到课时主体</a>
+
+  <header class="lesson-header">
+    <div class="lesson-header-inner">
+      <a class="lesson-brand" href="../index.html#studentHome" aria-label="返回格物视界学习首页">
+        <svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect x="2" y="2" width="32" height="32" stroke="currentColor" stroke-width="1.5"/><circle cx="18" cy="18" r="8" stroke="currentColor" stroke-width="1.5"/><path d="M18 2v32M2 18h32" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3"/><circle cx="26" cy="12" r="2.5" fill="currentColor"/></svg>
+        <span><span class="brand-text">格物视界</span><small>STEM VISUAL ATLAS · LESSON</small></span>
+      </a>
+      <div class="lesson-meta">
+        <span class="subject-tag">化学 · 选择性必修一</span>
+        <span class="lesson-id">CHM-X1-TITRATION-01</span>
+        <a class="lesson-back" href="../index.html#studentHome">← <span class="back-text">返回学习首页</span></a>
+      </div>
+    </div>
+  </header>
+
+  <main class="lesson-main">
+    <section class="lesson-hero" aria-labelledby="lessonTitle">
+      <div>
+        <div class="eyebrow">ACID–BASE TITRATION · 中和滴定</div>
+        <h1 id="lessonTitle">中和滴定：为什么计量点附近<br>pH 会突然跃变？</h1>
+        <p class="lead">用强碱滴定强酸，只差半滴（约 0.02 mL），溶液就可能从酸性跃到碱性。拖动滴定剂体积或让液滴自动滴下，观察 pH 曲线、计量点与指示剂变色的对应关系。</p>
+      </div>
+      <aside class="lesson-goal" aria-label="学习目标">
+        <strong>学完你能</strong>
+        <ul>
+          <li>写出强酸强碱滴定中计量点前后 [H⁺]、[OH⁻] 的计算式并求 pH；</li>
+          <li>解释计量点附近 pH 突跃的形成原因与计量点 V<sub>eq</sub> 的决定因素；</li>
+          <li>依据变色范围判断酚酞、甲基橙、石蕊能否指示滴定终点。</li>
+        </ul>
+      </aside>
+    </section>
+
+    <section class="lesson-shell" id="lessonShell" aria-label="中和滴定交互课时">
+      <div class="lesson-topbar">
+        <div class="phase-tabs" id="phaseTabs"></div>
+        <div class="lesson-actions">
+          <button class="tool-btn" id="playBtn" type="button" aria-pressed="true" title="从当前体积继续滴加，到 1.35 倍计量点后自动停止">开始滴加</button>
+          <button class="tool-btn" id="resetBtn" type="button" title="滴定剂归零、保留浓度参数">复位滴定</button>
+          <span class="status-chip" id="lessonStatus"></span>
+        </div>
+      </div>
+      <div class="coach-bar">
+        <span class="coach-step" id="coachStep"></span>
+        <p id="coachText"></p>
+      </div>
+
+      <div class="lesson-grid">
+        <div class="stage-col">
+          <div class="stage-head">
+            <span class="stage-title">强酸强碱中和滴定：pH 随滴入 NaOH 体积的变化</span>
+            <span class="stage-pill">CANVAS 2D · 25 ℃ 精确计算</span>
+          </div>
+          <div class="stage-wrap" id="stageWrap">
+            <canvas id="stageCanvas" tabindex="0" aria-label="中和滴定交互画布：左侧为滴定管与锥形瓶，右侧为 pH 随 NaOH 体积变化的曲线。可在曲线区拖动或使用方向键改变已滴入体积。"></canvas>
+            <div class="stage-legend" id="legend"></div>
+            <div class="stage-hint" id="stageHint"></div>
+          </div>
+          <div class="rep-bar">
+            <div class="rep-cell"><div class="rep-label">01 · 图像 / 现象</div><div class="rep-value" id="repPhenomenon"></div></div>
+            <div class="rep-cell"><div class="rep-label">02 · 数值读数</div><div class="rep-value mono" id="repNumeric"></div></div>
+            <div class="rep-cell"><div class="rep-label">03 · 符号公式</div><div class="rep-value formula" id="repFormula"></div></div>
+            <div class="rep-cell"><div class="rep-label">04 · 一句话规律</div><div class="rep-value" id="repVerbal"></div></div>
+          </div>
+        </div>
+
+        <aside class="inspector" aria-label="参数、预设与自检">
+          <div id="predictionMount"></div>
+
+          <div class="panel">
+            <div class="panel-title">滴定体系参数（NaOH 滴定 HCl）</div>
+            <div class="param-row">
+              <div class="param-label"><label for="in-Ca">盐酸浓度 C(HCl)</label><span class="param-value" id="pv-Ca"></span></div>
+              <input id="in-Ca" type="range" min="0.05" max="0.20" step="0.01" value="0.10">
+            </div>
+            <div class="param-row">
+              <div class="param-label"><label for="in-Va">盐酸体积 V(HCl)</label><span class="param-value" id="pv-Va"></span></div>
+              <input id="in-Va" type="range" min="15" max="30" step="1" value="20">
+            </div>
+            <div class="param-row">
+              <div class="param-label"><label for="in-Cb">NaOH 浓度 C(NaOH)</label><span class="param-value" id="pv-Cb"></span></div>
+              <input id="in-Cb" type="range" min="0.05" max="0.20" step="0.01" value="0.10">
+            </div>
+            <p class="tip-text" id="paramTip"></p>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title">滴定进程</div>
+            <div class="param-row">
+              <div class="param-label"><label for="in-Vb">已滴入 NaOH 体积 Vb</label><span class="param-value" id="pv-Vb"></span></div>
+              <input id="in-Vb" type="range" min="0" max="27" step="0.01" value="0">
+            </div>
+            <div class="seg-row" role="group" aria-label="指示剂">
+              <label class="check-label" for="in-ind" style="min-height:32px">指示剂</label>
+            </div>
+            <select id="in-ind" aria-label="选择酸碱指示剂">
+              <option value="phenolphthalein" selected>酚酞（变色范围约 pH 8.2–10.0）</option>
+              <option value="methyl">甲基橙（变色范围约 pH 3.1–4.4）</option>
+              <option value="litmus">石蕊（变色范围约 pH 5.0–8.0）</option>
+            </select>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title">对照预设</div>
+            <div class="preset-grid">
+              <button class="dark-btn" type="button" data-preset="standard">标准：0.10 M / 20 mL</button>
+              <button class="dark-btn" type="button" data-preset="dilute">酸稀释一半 → V_eq=10 mL</button>
+              <button class="dark-btn" type="button" data-preset="base2">碱浓度加倍 → V_eq=10 mL</button>
+              <button class="dark-btn" type="button" data-preset="high">C(HCl)=0.15, C(NaOH)=0.06</button>
+            </div>
+          </div>
+
+          <div id="quizMount"></div>
+        </aside>
+      </div>
+
+      <div class="boundary-note" id="boundaryNote"></div>
+      <div class="lesson-footer">
+        <span>格物视界 · 高中化学 · 精做课时 · CHM-X1-TITRATION-01</span>
+        <a href="../index.html#studentHome">返回学习首页</a>
+      </div>
+    </section>
+  </main>
+
+  <script src="lesson-shell.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    const COL = LessonShell.COL, fmt = LessonShell.fmt, clamp = LessonShell.clamp;
+
+    const shell = LessonShell.init({
+      lessonId: 'CHM-X1-TITRATION-01',
+      title: '中和滴定：为什么计量点附近 pH 会突然跃变？',
+      legend: '<span class="legend-pill"><i class="legend-line" style="background:' + COL.cyan + '"></i>pH 曲线</span>' +
+        '<span class="legend-pill"><i class="legend-line" style="background:' + COL.coral + '"></i>计量点 V_eq</span>' +
+        '<span class="legend-pill"><i class="legend-dot" style="background:' + COL.gold + '"></i>当前读数</span>' +
+        '<span class="legend-pill"><i class="legend-dot" style="background:' + COL.magenta + '"></i>指示剂变色带</span>',
+      hint: '在右侧曲线区按住拖动可精确移动已滴入体积 · 画布聚焦后 ←→ 微调（Shift 加速）',
+      boundary: '模型限定 25 ℃、强酸与强碱完全电离、理想稀溶液活度≈浓度、混合后体积加和（忽略体积收缩）；指示剂变色范围与颜色为教材常见近似值，不模拟 CO₂ 溶解及指示剂用量的影响。',
+      steps: [
+        '用已知浓度的 NaOH 溶液滴定未知浓度的盐酸，为什么滴定管要一滴一滴加，而不是一下子倒到底？pH 曲线会告诉我们什么？',
+        '先别滴加：用 0.10 mol/L NaOH 滴定 20.00 mL 0.10 mol/L HCl。滴到 19.98 mL 和 20.02 mL（只差约一滴）时，pH 分别最接近？先提交你的预测。',
+        '点「开始滴加」或拖动体积滑块 / 在曲线区拖动，观察金色读数点如何移动；特别留意滴入 20 mL 前后曲线几乎垂直上升的那一段。',
+        '计量点前 pH 由过量的强酸决定，加入碱只缓慢减少剩余 H⁺；计量点后由过量的强碱决定；25 ℃ 时恰好完全中和生成 NaCl，pH = 7。',
+        '切换指示剂：酚酞在 pH 8.2–10.0 变色，甲基橙在 pH 3.1–4.4 变色，石蕊在 5.0–8.0 变色。观察它们的变色带是否落在 pH 突跃范围内。',
+        '改变酸或碱的浓度：若盐酸浓度变为一半（NaOH 不变），或 NaOH 浓度加倍，计量点 V_eq 分别如何变化？用「对照预设」验证你的推理。',
+        '强酸强碱中和滴定曲线在计量点附近出现 pH 突跃；计量点体积由 n(酸) = n(碱) 即 C_aV_a = C_bV_eq 决定；只要指示剂变色范围落在突跃范围内，就能指示滴定终点。'
+      ],
+      prediction: {
+        q: '25 ℃ 时，0.10 mol/L NaOH 滴定 20.00 mL 0.10 mol/L HCl。分别滴入 19.98 mL 和 20.02 mL（约差半滴到一滴）时，溶液的 pH 最接近哪一组？',
+        options: [
+          { text: '约 4.3 和约 9.7', ok: true, fb: '对！19.98 mL 时 H⁺ 过量 0.0020 mmol，[H⁺] ≈ 5.0×10⁻⁵ mol/L，pH ≈ 4.3；20.02 mL 时 OH⁻ 过量 0.0020 mmol，[OH⁻] ≈ 5.0×10⁻⁵ mol/L，pOH ≈ 4.3，pH ≈ 9.7。' },
+          { text: '都约为 7，因为只差 0.04 mL', ok: false, fb: '只有恰好 20.00 mL 时 n(H⁺) = n(OH⁻) 才是 pH 7。差 0.02 mL 虽少，但剩余/过量浓度约 5×10⁻⁵ mol/L，足以让 pH 偏离中性并出现几个单位的变化。' },
+          { text: '约 1 和约 13，因为酸和碱都很浓', ok: false, fb: 'pH≈1 是未滴加时 0.10 mol/L HCl 的读数（−lg0.10=1）；接近计量点时绝大部分酸已被中和，剩余/过量浓度只有约 10⁻⁵ 量级，不是 0.10 mol/L。' }
+        ],
+        result: '模型结果：计量点前后仅差 0.04 mL，pH 从约 4.3 跃到约 9.7；恰好 20.00 mL 时 pH = 7。'
+      },
+      quiz: {
+        q: '25 ℃ 时，用 0.10 mol/L NaOH 滴定 20.00 mL 0.10 mol/L HCl，恰好完全反应（计量点）时溶液 pH = 7。其根本原因是：',
+        options: [
+          { text: '恰好加入的 n(NaOH) = n(HCl)，生成不水解的 NaCl，且 25 ℃ 时 c(H⁺) = c(OH⁻) = 1.0×10⁻⁷ mol/L', ok: true, fb: '正确！强酸强碱恰好中和生成强酸强碱盐 NaCl，Na⁺、Cl⁻ 不水解；25 ℃ 时 Kw = 1.0×10⁻¹⁴，中性溶液中 c(H⁺) = c(OH⁻) = 10⁻⁷ mol/L，pH = 7。' },
+          { text: 'NaCl 是盐，任何温度下溶液中 c(H⁺) = c(OH⁻)，所以 pH 一定等于 7', ok: false, fb: '错在「任何温度下 pH 都等于 7」。中性本质是 c(H⁺) = c(OH⁻)，但 Kw 随温度升高而增大：如 100 ℃ 时 Kw ≈ 1×10⁻¹²，中性溶液 pH ≈ 6。' },
+          { text: '计量点前 pH 随滴加缓慢上升，说明计量点前溶液已经接近中性', ok: false, fb: '计量点前 HCl 有剩余，溶液呈酸性（pH < 7）；曲线平缓是因为 pH 由过量强酸浓度决定，直到接近计量点才出现突跃。' }
+        ]
+      }
+    });
+
+    const canvas = document.getElementById('stageCanvas');
+    const ctx = canvas.getContext('2d');
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const DEFAULT = { Ca: 0.10, Va: 20, Cb: 0.10, Vb: 0, indicator: 'phenolphthalein' };
+    const state = Object.assign({}, DEFAULT, { playing: false });
+    const view = { plot: null };
+    let dirty = true, scrubbing = false, lastRep = 0;
+
+    const INDICATORS = {
+      phenolphthalein: { name: '酚酞', range: [8.2, 10.0], low: '无色', high: '粉红 / 红色', lowColor: '#e3f0f4', highColor: '#d93673' },
+      methyl: { name: '甲基橙', range: [3.1, 4.4], low: '红色', high: '黄色', lowColor: '#e0523f', highColor: '#f1d64a' },
+      litmus: { name: '石蕊', range: [5.0, 8.0], low: '红色', high: '蓝色', lowColor: '#d9534f', highColor: '#4a7bd6' }
+    };
+
+    const els = {
+      Ca: document.getElementById('in-Ca'), Va: document.getElementById('in-Va'), Cb: document.getElementById('in-Cb'),
+      Vb: document.getElementById('in-Vb'), ind: document.getElementById('in-ind'),
+      pvCa: document.getElementById('pv-Ca'), pvVa: document.getElementById('pv-Va'), pvCb: document.getElementById('pv-Cb'), pvVb: document.getElementById('pv-Vb'),
+      tip: document.getElementById('paramTip'), playBtn: document.getElementById('playBtn'), resetBtn: document.getElementById('resetBtn')
+    };
+
+    function veq() { return state.Ca * state.Va / state.Cb; }
+    function maxVol() { return Math.max(1, Math.ceil(veq() * 1.35)); }
+    function phAt(vb) {
+      const nA = state.Ca * state.Va, nB = state.Cb * vb;
+      const diff = nA - nB;
+      const totalV = state.Va + vb;
+      if (Math.abs(diff) < 1e-10) return 7;
+      if (diff > 0) return -Math.log10(diff / totalV);
+      const oh = (-diff) / totalV;
+      return 14 - (-Math.log10(oh));
+    }
+    function hexToRgb(h) { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+    function lerpColor(a, b, t) {
+      const A = hexToRgb(a), B = hexToRgb(b);
+      return 'rgb(' + Math.round(A[0] + (B[0] - A[0]) * t) + ',' + Math.round(A[1] + (B[1] - A[1]) * t) + ',' + Math.round(A[2] + (B[2] - A[2]) * t) + ')';
+    }
+    function indicatorColor(indKey, pH) {
+      const ind = INDICATORS[indKey];
+      if (pH <= ind.range[0]) return ind.lowColor;
+      if (pH >= ind.range[1]) return ind.highColor;
+      return lerpColor(ind.lowColor, ind.highColor, (pH - ind.range[0]) / (ind.range[1] - ind.range[0]));
+    }
+    function indicatorStateText(indKey, pH) {
+      const ind = INDICATORS[indKey];
+      if (pH <= ind.range[0]) return '未到变色范围，呈' + ind.low;
+      if (pH >= ind.range[1]) return '已过变色范围，呈' + ind.high;
+      return '处于变色范围内（过渡色）';
+    }
+
+    function sync() {
+      const mv = maxVol();
+      if (state.Vb > mv) state.Vb = mv;
+      els.Ca.value = state.Ca; els.Va.value = state.Va; els.Cb.value = state.Cb;
+      els.Vb.max = String(mv); els.Vb.value = state.Vb;
+      els.ind.value = state.indicator;
+      els.pvCa.textContent = 'C(HCl) = ' + fmt(state.Ca, 2) + ' mol/L';
+      els.pvVa.textContent = 'V(HCl) = ' + fmt(state.Va, 0) + ' mL';
+      els.pvCb.textContent = 'C(NaOH) = ' + fmt(state.Cb, 2) + ' mol/L';
+      els.pvVb.textContent = 'Vb = ' + fmt(state.Vb, 2) + ' mL';
+      els.tip.textContent = 'V_eq = C(HCl)·V(HCl) / C(NaOH) = ' + fmt(state.Ca, 2) + '×' + fmt(state.Va, 0) + ' / ' + fmt(state.Cb, 2) + ' = ' + fmt(veq(), 2) + ' mL';
+      els.playBtn.textContent = state.playing ? '暂停滴加' : '开始滴加';
+      els.playBtn.setAttribute('aria-pressed', String(state.playing));
+    }
+
+    function updateRep() {
+      const v = state.Vb, pH = phAt(v), eq = veq(), ind = INDICATORS[state.indicator];
+      const nA = state.Ca * state.Va, nB = state.Cb * v;
+      const diff = nB - nA;
+      const near = Math.abs(v - eq);
+      let phenomenon;
+      if (v < 1e-9) phenomenon = '尚未滴加：0.10 mol/L 强酸完全电离，pH = ' + fmt(pH, 2) + '，' + ind.name + ind.low + '。';
+      else if (Math.abs(diff) < 1e-9) phenomenon = '恰好达到计量点：n(H⁺) = n(OH⁻)，NaCl 溶液呈中性，25 ℃ 时 pH = 7.00（' + ind.name + indicatorStateText(state.indicator, pH) + '）。';
+      else if (diff < 0) phenomenon = '滴入 ' + fmt(v, 2) + ' mL：酸仍过量 ' + fmt(-diff, 4) + ' mmol，pH = ' + fmt(pH, 2) + '，' + ind.name + indicatorStateText(state.indicator, pH) + '。';
+      else phenomenon = '滴入 ' + fmt(v, 2) + ' mL：碱已过量 ' + fmt(diff, 4) + ' mmol，pH = ' + fmt(pH, 2) + '，' + ind.name + indicatorStateText(state.indicator, pH) + '。';
+      document.getElementById('repPhenomenon').textContent = phenomenon;
+
+      let excessTxt;
+      if (Math.abs(diff) < 1e-9) excessTxt = '恰好中和';
+      else if (diff < 0) excessTxt = '剩余 n(H⁺)=' + fmt(-diff, 4) + ' mmol';
+      else excessTxt = '过量 n(OH⁻)=' + fmt(diff, 4) + ' mmol';
+      document.getElementById('repNumeric').textContent = 'pH=' + fmt(pH, 2) + ' · Vb=' + fmt(v, 2) + ' mL · V_eq=' + fmt(eq, 2) + ' mL · ΔV=' + (v - eq >= 0 ? '+' : '') + fmt(v - eq, 2) + ' mL · ' + excessTxt;
+
+      let formula;
+      if (Math.abs(diff) < 1e-9) formula = 'n(H⁺) = n(OH⁻)：生成 NaCl（不水解），25 ℃ 时 pH = 7';
+      else if (diff < 0) formula = '[H⁺] = (C_aV_a − C_bV_b)/(V_a+V_b)；pH = −lg[H⁺]';
+      else formula = '[OH⁻] = (C_bV_b − C_aV_a)/(V_a+V_b)；pH = 14 − pOH';
+      document.getElementById('repFormula').textContent = formula;
+      document.getElementById('repVerbal').textContent = Math.abs(diff) < 1e-9 || near < 0.06
+        ? '计量点附近：半滴之差即可让 pH 从酸性跃到碱性，形成 pH 突跃；' + ind.name + '变色范围 ' + fmt(ind.range[0], 1) + '–' + fmt(ind.range[1], 1) + ' 落在突跃范围内，可指示终点。'
+        : (diff < 0 ? '计量点前：pH 由过量强酸决定，随滴加缓慢上升；到达 V_eq 前约 0.1 mL 才进入突跃区。' : '计量点后：pH 由过量强碱决定，随滴加继续趋近稀释后的碱液 pH。');
+    }
+
+    function buildCurve() {
+      const mv = maxVol(), eq = veq();
+      const map = {};
+      for (let i = 0; i <= 420; i++) { const v = mv * i / 420; map[v.toFixed(4)] = v; }
+      [-1.5, -0.8, -0.4, -0.2, -0.1, -0.05, -0.02, -0.01, 0, 0.01, 0.02, 0.05, 0.1, 0.2, 0.4, 0.8, 1.5].forEach(function (d) {
+        const v = eq + d; if (v >= 0 && v <= mv) map[v.toFixed(4)] = v;
+      });
+      return Object.keys(map).map(function (k) { return map[k]; }).sort(function (a, b) { return a - b; });
+    }
+
+    function drawTag(text, x, y, color, align) {
+      ctx.save();
+      ctx.font = '600 11px ui-monospace, Consolas, monospace';
+      const tw = ctx.measureText(text).width, bh = 19;
+      let tx = x;
+      if (align === 'center') tx = x - tw / 2;
+      if (align === 'right') tx = x - tw;
+      ctx.fillStyle = 'rgba(14,26,33,0.86)'; ctx.fillRect(tx - 5, y - 13, tw + 10, bh);
+      ctx.fillStyle = color; ctx.textBaseline = 'middle'; ctx.fillText(text, tx, y - 3);
+      ctx.restore();
+    }
+
+    function draw() {
+      const fit = LessonShell.fit(canvas);
+      const w = fit.w, h = fit.h, dpr = fit.dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      const scene = { w: w, h: h, dpr: dpr };
+      const pH = phAt(state.Vb), eq = veq(), mv = maxVol();
+      const ind = INDICATORS[state.indicator];
+      const leftW = w < 620 ? 116 : Math.min(250, Math.max(185, w * 0.27));
+      drawApparatus(leftW, h, pH, ind);
+      const plot = { l: leftW + (w < 620 ? 34 : 42), r: w - 18, t: 50, b: h - 62 };
+      view.plot = plot;
+      drawChart(plot, pH, eq, mv, ind, h);
+
+      // 分隔线
+      ctx.save();
+      ctx.strokeStyle = 'rgba(130,190,210,0.14)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(leftW, 40); ctx.lineTo(leftW, h - 12); ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawApparatus(leftW, h, pH, ind) {
+      const cx = leftW / 2 + 2;
+      const compact = leftW < 160;
+      ctx.save();
+      // 标签
+      ctx.fillStyle = COL.muted; ctx.font = (compact ? 9 : 11) + 'px ui-monospace, monospace';
+      ctx.fillText('NaOH 滴定管', Math.max(6, cx - (compact ? 32 : 42)), 48);
+      // 滴定管
+      const tubeW = compact ? 14 : 18, top = 62, bottom = Math.min(232, h * 0.46);
+      ctx.strokeStyle = 'rgba(220,238,245,0.65)'; ctx.lineWidth = 1.4;
+      ctx.strokeRect(cx - tubeW / 2, top, tubeW, bottom - top);
+      const liquidTop = top + 18;
+      ctx.fillStyle = 'rgba(141,168,255,0.22)'; ctx.fillRect(cx - tubeW / 2 + 2, liquidTop, tubeW - 4, bottom - liquidTop - 2);
+      ctx.strokeStyle = 'rgba(220,238,245,0.4)'; ctx.lineWidth = 1;
+      for (let y = liquidTop + 14; y < bottom - 8; y += 16) {
+        const long = Math.round((y - liquidTop) / 16) % 3 === 0;
+        ctx.beginPath(); ctx.moveTo(cx + tubeW / 2, y); ctx.lineTo(cx + tubeW / 2 + (long ? 8 : 4), y); ctx.stroke();
+      }
+      // 活塞
+      const valveY = bottom + 4;
+      ctx.fillStyle = '#1a2b35'; ctx.strokeStyle = COL.cyan; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(cx, valveY, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx, valveY); ctx.lineTo(cx + (compact ? 18 : 28), valveY + 5); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx, valveY); ctx.lineTo(cx - (compact ? 12 : 18), valveY + 5); ctx.stroke();
+      // 滴定管尖端
+      ctx.strokeStyle = 'rgba(220,238,245,0.6)'; ctx.beginPath(); ctx.moveTo(cx - 3, valveY + 6); ctx.lineTo(cx, valveY + 18); ctx.lineTo(cx + 3, valveY + 6); ctx.stroke();
+
+      // 锥形瓶
+      const flaskTop = Math.min(h - 118, Math.max(valveY + 42, h * 0.58));
+      const flaskH = Math.min(136, Math.max(58, h - flaskTop - 88), Math.max(40, h * 0.34));
+      const flaskW = compact ? 72 : 118;
+      const fx = cx - flaskW / 2;
+      // 液面高度随 Vb 增加
+      const frac = clamp(state.Vb / maxVol(), 0, 1);
+      const liquidH = flaskH * (0.30 + 0.42 * frac);
+      const liqY = flaskTop + flaskH - liquidH;
+      const color = indicatorColor(state.indicator, pH);
+      // 玻璃体（上窄下宽的简化锥形瓶轮廓）
+      ctx.beginPath();
+      ctx.moveTo(cx - flaskW * 0.2, flaskTop);
+      ctx.lineTo(cx + flaskW * 0.2, flaskTop);
+      ctx.lineTo(cx + flaskW * 0.5, flaskTop + flaskH * 0.82);
+      ctx.quadraticCurveTo(cx + flaskW * 0.5, flaskTop + flaskH, cx + flaskW * 0.36, flaskTop + flaskH);
+      ctx.lineTo(cx - flaskW * 0.36, flaskTop + flaskH);
+      ctx.quadraticCurveTo(cx - flaskW * 0.5, flaskTop + flaskH, cx - flaskW * 0.5, flaskTop + flaskH * 0.82);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(240,247,249,0.05)'; ctx.fill();
+      ctx.save(); ctx.clip();
+      const grad = ctx.createLinearGradient(0, liqY, 0, flaskTop + flaskH);
+      grad.addColorStop(0, color); grad.addColorStop(1, 'rgba(20,40,50,0.25)');
+      ctx.globalAlpha = 0.82; ctx.fillStyle = color; ctx.fillRect(fx - 4, liqY, flaskW + 8, liquidH + 4);
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = 'rgba(255,255,255,0.18)'; ctx.beginPath();
+      ctx.ellipse(cx, liqY, flaskW * (0.2 + 0.3 * (liquidH / flaskH)), 4.5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      ctx.strokeStyle = 'rgba(220,238,245,0.65)'; ctx.lineWidth = 1.6; ctx.stroke();
+      // 搅拌/液滴动画
+      if (state.playing) {
+        const t = (performance.now() / 1000) % 1;
+        for (let i = 0; i < 3; i++) {
+          const p = (t + i / 3) % 1;
+          const dy = valveY + 20 + p * (flaskTop - valveY - 22);
+          ctx.fillStyle = 'rgba(141,168,255,0.75)';
+          ctx.beginPath(); ctx.ellipse(cx, dy, 2.4, 3.6, 0, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.strokeStyle = 'rgba(255,255,255,0.25)'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.ellipse(cx, liqY + 2, flaskW * 0.22, 3, 0, 0, Math.PI * 2); ctx.stroke();
+      }
+      // 标签（避开底部悬浮提示条）
+      ctx.fillStyle = COL.muted; ctx.font = (compact ? 9 : 11) + 'px sans-serif';
+      const cap1 = compact ? '锥形瓶' : '锥形瓶：HCl + ' + ind.name;
+      ctx.fillText(cap1, Math.max(4, cx - ctx.measureText(cap1).width / 2), Math.min(h - 50, flaskTop + flaskH + 18));
+      if (!compact) {
+        ctx.fillStyle = ind.range && pH >= ind.range[0] && pH <= ind.range[1] ? COL.gold : COL.muted;
+        const cap2 = ind.name + '：' + indicatorStateText(state.indicator, pH).replace('未到变色范围，呈', '呈').replace('已过变色范围，呈', '呈');
+        ctx.fillText(cap2, Math.max(4, cx - ctx.measureText(cap2).width / 2), Math.min(h - 34, flaskTop + flaskH + 35));
+      }
+      ctx.restore();
+    }
+
+    function drawChart(plot, pH, eq, mv, ind, h) {
+      const X = function (v) { return plot.l + (v / mv) * (plot.r - plot.l); };
+      const Y = function (p) { return plot.b - (p / 14) * (plot.b - plot.t); };
+
+      ctx.save();
+      // 指示剂变色带
+      const bandTop = Y(ind.range[1]), bandBot = Y(ind.range[0]);
+      ctx.fillStyle = 'rgba(232,121,249,0.12)';
+      ctx.fillRect(plot.l, bandTop, plot.r - plot.l, Math.max(2, bandBot - bandTop));
+      ctx.strokeStyle = 'rgba(232,121,249,0.35)'; ctx.setLineDash([4, 4]); ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(plot.l, bandTop); ctx.lineTo(plot.r, bandTop); ctx.moveTo(plot.l, bandBot); ctx.lineTo(plot.r, bandBot); ctx.stroke();
+      ctx.setLineDash([]);
+
+      // 网格与坐标轴
+      ctx.strokeStyle = 'rgba(130,190,210,0.10)'; ctx.lineWidth = 1;
+      for (let p = 0; p <= 14; p += 2) {
+        ctx.beginPath(); ctx.moveTo(plot.l, Y(p)); ctx.lineTo(plot.r, Y(p)); ctx.stroke();
+        ctx.fillStyle = COL.muted; ctx.font = '10px ui-monospace, monospace';
+        ctx.fillText(String(p), plot.l - 20, Y(p) + 3);
+      }
+      const xStep = mv <= 16 ? 2 : mv <= 36 ? 5 : mv <= 80 ? 10 : 20;
+      for (let v = 0; v <= mv + 0.001; v += xStep) {
+        ctx.strokeStyle = 'rgba(130,190,210,0.08)';
+        ctx.beginPath(); ctx.moveTo(X(v), plot.t); ctx.lineTo(X(v), plot.b); ctx.stroke();
+        ctx.fillStyle = COL.muted; ctx.font = '10px ui-monospace, monospace';
+        ctx.fillText(String(v), X(v) - 6, plot.b + 15);
+      }
+      ctx.strokeStyle = 'rgba(220,238,245,0.55)'; ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.moveTo(plot.l, plot.b); ctx.lineTo(plot.r, plot.b); ctx.moveTo(plot.l, plot.b); ctx.lineTo(plot.l, plot.t); ctx.stroke();
+      ctx.fillStyle = COL.muted; ctx.font = '11px ui-monospace, monospace';
+      ctx.fillText('pH', plot.l - 30, plot.t - 8);
+      ctx.fillStyle = 'rgba(155,178,189,0.82)'; ctx.font = '10px ui-monospace, monospace';
+      ctx.fillText('V(NaOH) / mL →', plot.r - 92, plot.t + 14);
+
+      // pH=7 参考线
+      ctx.strokeStyle = 'rgba(126,240,178,0.3)'; ctx.setLineDash([3, 4]);
+      ctx.beginPath(); ctx.moveTo(plot.l, Y(7)); ctx.lineTo(plot.r, Y(7)); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = 'rgba(126,240,178,0.75)'; ctx.font = '10px ui-monospace, monospace'; ctx.fillText('pH 7', plot.r - 34, Y(7) - 4);
+
+      // 计量点竖线
+      const ex = X(eq);
+      ctx.strokeStyle = 'rgba(255,122,92,0.8)'; ctx.setLineDash([6, 4]); ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(ex, plot.t); ctx.lineTo(ex, plot.b); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = COL.coral; ctx.font = '600 11px ui-monospace, monospace';
+      ctx.fillText('V_eq = ' + fmt(eq, 2) + ' mL', clamp(ex - 44, plot.l + 4, plot.r - 110), plot.t - 6);
+
+      // pH 曲线
+      const pts = buildCurve();
+      ctx.strokeStyle = COL.cyan; ctx.lineWidth = 2.6; ctx.beginPath();
+      pts.forEach(function (v, i) {
+        const px = X(v), py = Y(phAt(v));
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      });
+      ctx.stroke();
+
+      // 当前读数标记
+      const cx0 = X(state.Vb), cy0 = Y(pH);
+      ctx.strokeStyle = 'rgba(255,209,102,0.45)'; ctx.setLineDash([3, 4]); ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(cx0, plot.b); ctx.lineTo(cx0, cy0); ctx.moveTo(plot.l, cy0); ctx.lineTo(cx0, cy0); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = COL.gold; ctx.strokeStyle = '#0e1a21'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(cx0, cy0, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      // 当前读数标签（避开边界）
+      const label = 'pH = ' + fmt(pH, 2) + ' @ ' + fmt(state.Vb, 2) + ' mL';
+      ctx.font = '600 11px ui-monospace, monospace';
+      const tw = ctx.measureText(label).width;
+      let lx = cx0 + 12, ly = cy0 - 16;
+      if (lx + tw + 10 > plot.r) lx = cx0 - tw - 12;
+      if (ly < plot.t + 8) ly = cy0 + 28;
+      drawTag(label, lx, ly, COL.gold, 'left');
+
+      // 变色带说明
+      if (plot.r - plot.l > 220) {
+        ctx.fillStyle = 'rgba(232,121,249,0.9)'; ctx.font = '10px ui-monospace, monospace';
+        ctx.fillText(ind.name + '变色带 ' + fmt(ind.range[0], 1) + '–' + fmt(ind.range[1], 1), plot.l + 6, bandTop - 4);
+      }
+      ctx.restore();
+    }
+
+    function updateAll() {
+      sync(); updateRep(); dirty = true;
+    }
+    function applyParamChange() {
+      state.playing = false;
+      state.Vb = 0;
+      sync(); updateRep(); dirty = true;
+    }
+
+    els.Ca.addEventListener('input', function () { state.Ca = Number(els.Ca.value); shell.recordExplore(); applyParamChange(); });
+    els.Va.addEventListener('input', function () { state.Va = Number(els.Va.value); shell.recordExplore(); applyParamChange(); });
+    els.Cb.addEventListener('input', function () { state.Cb = Number(els.Cb.value); shell.recordExplore(); applyParamChange(); });
+    els.Vb.addEventListener('input', function () {
+      state.Vb = Number(els.Vb.value); state.playing = false;
+      shell.recordExplore(); updateAll();
+    });
+    els.ind.addEventListener('change', function () {
+      state.indicator = els.ind.value;
+      shell.recordExplore(); updateAll();
+      shell.toast('指示剂切换为' + INDICATORS[state.indicator].name + '（变色范围约 ' + fmt(INDICATORS[state.indicator].range[0], 1) + '–' + fmt(INDICATORS[state.indicator].range[1], 1) + '）');
+    });
+    els.playBtn.addEventListener('click', function () {
+      if (state.playing) { state.playing = false; sync(); return; }
+      if (state.Vb >= maxVol() - 1e-6) state.Vb = 0;
+      state.playing = true; shell.recordExplore(); sync(); dirty = true;
+    });
+    els.resetBtn.addEventListener('click', function () {
+      state.Vb = 0; state.playing = false; shell.recordExplore(); updateAll();
+      shell.toast('滴定剂已归零（浓度参数保留）');
+    });
+    document.querySelectorAll('[data-preset]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const id = btn.dataset.preset;
+        if (id === 'standard') Object.assign(state, { Ca: 0.10, Va: 20, Cb: 0.10, indicator: 'phenolphthalein', Vb: 0 });
+        if (id === 'dilute') Object.assign(state, { Ca: 0.05, Va: 20, Cb: 0.10, Vb: 0 });
+        if (id === 'base2') Object.assign(state, { Ca: 0.10, Va: 20, Cb: 0.20, Vb: 0 });
+        if (id === 'high') Object.assign(state, { Ca: 0.15, Va: 20, Cb: 0.06, Vb: 0 });
+        state.playing = false;
+        shell.recordExplore(); updateAll();
+        shell.toast('已应用预设：' + btn.textContent.trim() + '（V_eq = ' + fmt(veq(), 2) + ' mL）');
+      });
+    });
+    canvas.addEventListener('pointerdown', function (e) {
+      if (!view.plot) return;
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left, y = e.clientY - rect.top, p = view.plot;
+      if (x < p.l - 8 || x > p.r + 8 || y < p.t - 8 || y > p.b + 8) return;
+      scrubbing = true; state.playing = false;
+      try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+      scrubTo(x); e.preventDefault();
+    });
+    canvas.addEventListener('pointermove', function (e) {
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left, y = e.clientY - rect.top, p = view.plot;
+      if (!p) return;
+      if (scrubbing) { scrubTo(x); return; }
+      canvas.style.cursor = (x >= p.l && x <= p.r && y >= p.t && y <= p.b) ? 'crosshair' : 'default';
+    });
+    function scrubTo(x) {
+      const p = view.plot;
+      state.Vb = clamp((x - p.l) / (p.r - p.l) * maxVol(), 0, maxVol());
+      state.Vb = Math.round(state.Vb * 100) / 100;
+      shell.recordExplore(); updateAll();
+    }
+    function endScrub() { scrubbing = false; }
+    canvas.addEventListener('pointerup', endScrub);
+    canvas.addEventListener('pointercancel', endScrub);
+    canvas.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      state.playing = false;
+      const step = e.shiftKey ? 0.5 : 0.02;
+      state.Vb = clamp(state.Vb + (e.key === 'ArrowRight' ? step : -step), 0, maxVol());
+      state.Vb = Math.round(state.Vb * 100) / 100;
+      shell.recordExplore(); updateAll();
+    });
+    window.addEventListener('resize', function () { dirty = true; });
+
+    let lastTime = performance.now(), lastSync = 0;
+    function tick(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      if (state.playing && !document.hidden) {
+        const mv = maxVol();
+        state.Vb = Math.min(mv, state.Vb + dt * mv / 12);
+        if (state.Vb >= mv - 1e-9) { state.Vb = mv; state.playing = false; sync(); }
+        if (now - lastSync > 80) {
+          lastSync = now;
+          els.Vb.value = state.Vb; els.pvVb.textContent = 'Vb = ' + fmt(state.Vb, 2) + ' mL';
+          updateRep();
+        }
+        dirty = true;
+      } else if (state.playing === false && els.playBtn.textContent === '暂停滴加') {
+        sync();
+      }
+      if (dirty) { draw(); dirty = false; }
+      requestAnimationFrame(tick);
+    }
+
+    sync(); updateRep();
+    requestAnimationFrame(tick);
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="格物视界精做课时：电磁感应、法拉第电磁感应定律与楞次定律（来拒去留）。">
+  <title>磁铁插进线圈：感应电流为何“来拒去留”？ · 格物视界</title>
+  <link rel="stylesheet" href="lesson-ui.css">
+</head>
+<body data-subject="physics">
+  <a class="skip-link" href="#lessonShell">跳到课时主体</a>
+
+  <header class="lesson-header">
+    <div class="lesson-header-inner">
+      <a class="lesson-brand" href="../index.html#studentHome" aria-label="返回格物视界学习首页">
+        <svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect x="2" y="2" width="32" height="32" stroke="currentColor" stroke-width="1.5"/><circle cx="18" cy="18" r="8" stroke="currentColor" stroke-width="1.5"/><path d="M18 2v32M2 18h32" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3"/><circle cx="26" cy="12" r="2.5" fill="currentColor"/></svg>
+        <span><span class="brand-text">格物视界</span><small>STEM VISUAL ATLAS · LESSON</small></span>
+      </a>
+      <div class="lesson-meta">
+        <span class="subject-tag">物理 · 选择性必修二</span>
+        <span class="lesson-id">PHYS-XB2-INDUCT-01</span>
+        <a class="lesson-back" href="../index.html#studentHome">← <span class="back-text">返回学习首页</span></a>
+      </div>
+    </div>
+  </header>
+
+  <main class="lesson-main">
+    <section class="lesson-hero" aria-labelledby="lessonTitle">
+      <div>
+        <div class="eyebrow">ELECTROMAGNETIC INDUCTION · 电磁感应</div>
+        <h1 id="lessonTitle">磁铁插进线圈：<br>感应电流为何“来拒去留”？</h1>
+        <p class="lead">磁铁没有碰到线圈，电流却已经出现——是穿过线圈的磁通量在变化。改变磁铁位置与运动方向，观察感应电动势的大小怎样由 E = n·ΔΦ/Δt 决定，电流方向又怎样被楞次定律“拉”向阻碍变化的一侧。</p>
+      </div>
+      <aside class="lesson-goal" aria-label="学习目标">
+        <strong>学完你能</strong>
+        <ul>
+          <li>用法拉第电磁感应定律 E = n·ΔΦ/Δt 估算感应电动势；</li>
+          <li>用楞次定律判断感应电流方向与线圈端面磁极（来拒去留）；</li>
+          <li>说明磁通量变化率越大，感应电动势越大，静止时电流为零。</li>
+        </ul>
+      </aside>
+    </section>
+
+    <section class="lesson-shell" id="lessonShell" aria-label="电磁感应与楞次定律交互课时">
+      <div class="lesson-topbar">
+        <div class="phase-tabs" id="phaseTabs"></div>
+        <div class="lesson-actions">
+          <button class="tool-btn" id="playBtn" type="button" aria-pressed="true" title="暂停 / 继续磁铁运动与动画">暂停动画</button>
+          <button class="tool-btn" id="resetBtn" type="button" title="恢复标准参数">复位模型</button>
+          <span class="status-chip" id="lessonStatus"></span>
+        </div>
+      </div>
+      <div class="coach-bar">
+        <span class="coach-step" id="coachStep"></span>
+        <p id="coachText"></p>
+      </div>
+
+      <div class="lesson-grid">
+        <div class="stage-col">
+          <div class="stage-head">
+            <span class="stage-title">条形磁铁靠近 / 远离线圈（侧视 · 磁铁 N/S 极可切换）</span>
+            <span class="stage-pill">CANVAS 2D · 实时磁通与电动势</span>
+          </div>
+          <div class="stage-wrap" id="stageWrap">
+            <canvas id="stageCanvas" tabindex="0" aria-label="电磁感应画布：显示线圈、条形磁铁、运动方向、感应电流方向与电流表指针。方向键可移动磁铁。"></canvas>
+            <div class="stage-legend" id="legend"></div>
+            <div class="stage-hint" id="stageHint"></div>
+          </div>
+          <div class="rep-bar">
+            <div class="rep-cell"><div class="rep-label">01 · 图像 / 现象</div><div class="rep-value" id="repPhenomenon"></div></div>
+            <div class="rep-cell"><div class="rep-label">02 · 数值读数</div><div class="rep-value mono" id="repNumeric"></div></div>
+            <div class="rep-cell"><div class="rep-label">03 · 符号公式</div><div class="rep-value formula" id="repFormula"></div></div>
+            <div class="rep-cell"><div class="rep-label">04 · 一句话规律</div><div class="rep-value" id="repVerbal"></div></div>
+          </div>
+        </div>
+
+        <aside class="inspector" aria-label="参数、预设与自检">
+          <div id="predictionMount"></div>
+
+          <div class="panel">
+            <div class="panel-title">磁铁与线圈参数</div>
+            <div class="param-row">
+              <div class="param-label"><label for="in-d">磁铁到线圈距离 d（cm）</label><span class="param-value" id="pv-d"></span></div>
+              <input id="in-d" type="range" min="1" max="7" step="0.1" value="4">
+            </div>
+            <div class="param-row">
+              <div class="param-label"><label for="in-B0">磁极强度系数 B₀（T）</label><span class="param-value" id="pv-B0"></span></div>
+              <input id="in-B0" type="range" min="0.4" max="1.2" step="0.05" value="0.80">
+            </div>
+            <div class="param-row">
+              <div class="param-label"><label for="in-n">线圈匝数 n</label><span class="param-value" id="pv-n"></span></div>
+              <input id="in-n" type="range" min="20" max="200" step="10" value="100">
+            </div>
+            <p class="tip-text" id="paramTip"></p>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title">磁铁运动与磁极</div>
+            <div class="seg-row" role="group" aria-label="磁铁运动方向">
+              <button class="dark-btn" type="button" data-motion="near">靠近线圈</button>
+              <button class="dark-btn is-active" type="button" data-motion="stop">静止不动</button>
+              <button class="dark-btn" type="button" data-motion="far">远离线圈</button>
+            </div>
+            <div class="seg-row" role="group" aria-label="磁铁朝向" style="margin-top:6px">
+              <button class="dark-btn is-active" type="button" data-pole="1">左端 N 极朝向线圈</button>
+              <button class="dark-btn" type="button" data-pole="-1">左端 S 极朝向线圈</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title">对照预设</div>
+            <div class="preset-grid">
+              <button class="dark-btn" type="button" data-preset="near">N 极靠近</button>
+              <button class="dark-btn" type="button" data-preset="far">N 极远离</button>
+              <button class="dark-btn" type="button" data-preset="stop">静止无电流</button>
+              <button class="dark-btn" type="button" data-preset="strong">强磁 + 200 匝靠近</button>
+              <button class="dark-btn" type="button" data-preset="spole">S 极靠近</button>
+            </div>
+          </div>
+
+          <div id="quizMount"></div>
+        </aside>
+      </div>
+
+      <div class="boundary-note" id="boundaryNote"></div>
+      <div class="lesson-footer">
+        <span>格物视界 · 高中物理 · 精做课时 · PHYS-XB2-INDUCT-01</span>
+        <a href="../index.html#studentHome">返回学习首页</a>
+      </div>
+    </section>
+  </main>
+
+  <script src="lesson-shell.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    const COL = LessonShell.COL, fmt = LessonShell.fmt, clamp = LessonShell.clamp;
+
+    const shell = LessonShell.init({
+      lessonId: 'PHYS-XB2-INDUCT-01',
+      title: '磁铁插进线圈：感应电流为何“来拒去留”？',
+      legend: '<span class="legend-pill"><i class="legend-line" style="background:' + COL.gold + '"></i>线圈（n 匝）</span>' +
+        '<span class="legend-pill"><i class="legend-dot" style="background:' + COL.coral + '"></i>N 极</span>' +
+        '<span class="legend-pill"><i class="legend-dot" style="background:' + COL.blue + '"></i>S 极</span>' +
+        '<span class="legend-pill"><i class="legend-line" style="background:' + COL.cyan + '"></i>运动方向 v / 感应电流</span>',
+      hint: '拖动滑杆或点「靠近 / 远离」预设 · 画布聚焦后 ←→ 移动磁铁（方向键可连续操作）',
+      boundary: '模型用单个条形磁铁与固定线圈，穿过线圈的磁通量按磁偶极场近似 Φ = B₀·A·[1 + (d/a)²]^(−3/2) 估算（A = 50 cm²，a = 2.2 cm）；线圈尺寸相对距离不作严格积分，n 匝按串联倍乘；只讨论磁铁沿轴线靠近 / 远离，不含横向切割、线圈电阻与自感；读数为定性比较用估算值，未计入能量损耗。',
+      steps: [
+        '把磁铁从远处慢慢移近一个闭合线圈，磁铁并没有碰到线圈，为什么灵敏电流计的指针会偏转？电流的方向又由什么决定？',
+        '先别点「靠近」：磁铁 N 极朝左、从右侧靠近线圈。你预测从磁铁一侧看，线圈中的感应电流是逆时针还是顺时针？线圈右端面会变成什么磁极？先提交预测，再解锁观察。',
+        '点「N 极靠近」「N 极远离」或拖动距离滑杆 / 运动按钮，观察磁通量、电流表指针与线圈端面磁极。再把磁极换成 S 极、调大匝数 n 或 B₀，比较感应电动势的大小与方向。',
+        '法拉第电磁感应定律：E = n·ΔΦ/Δt，磁通量变化越快，感应电动势越大；磁铁静止时 ΔΦ/Δt = 0，电流为零。',
+        '楞次定律：感应电流的磁场总要阻碍原磁通量的变化。靠近时磁通增大 → 线圈右端面变成与磁铁同名的磁极，排斥磁铁（来拒）；远离时磁通减小 → 右端面变成异名磁极，吸引磁铁（去留）。',
+        '迁移：一个 n = 100 匝的闭合线圈，穿过每匝的磁通量在 0.20 s 内均匀增加 0.004 Wb。用 E = n·ΔΦ/Δt 算出感应电动势的大小，并用楞次定律判断感应磁场的方向。',
+        '只要穿过闭合回路的磁通量发生变化，回路中就有感应电流；感应电动势 E = n·ΔΦ/Δt；感应电流的磁场总是阻碍原磁通量的变化（增反减同、来拒去留）。'
+      ],
+      prediction: {
+        q: '磁铁 N 极朝左、从右侧靠近闭合线圈。你预测从磁铁一侧看向线圈时，感应电流的方向以及线圈右端面的磁极是：',
+        options: [
+          { text: '逆时针；右端面为 N 极，排斥磁铁（来拒）', ok: true, fb: '对！靠近使穿过线圈的磁通增大，感应电流的磁场要阻碍这种增大：感应磁场与原磁场方向相反，线圈右端面变成 N 极，与磁铁的 N 极相斥；从磁铁一侧看，N 极朝向观察者，电流为逆时针。' },
+          { text: '顺时针；右端面为 S 极，吸引磁铁', ok: false, fb: '如果右端面是 S 极，就会吸引正在靠近的 N 极磁铁，使磁通继续增大——这违背了楞次定律“阻碍变化”。靠近时应当是来拒、同极相斥。' },
+          { text: '没有感应电流，因为磁铁还没有碰到线圈', ok: false, fb: '产生感应电流靠的是穿过闭合回路的磁通量发生变化，不需要磁铁接触线圈；只要磁铁靠近使穿过线圈的磁通变化，就有感应电动势和感应电流。' }
+        ],
+        result: '模型结果：N 极靠近 → 磁通增大 → 感应磁场反向 → 右端面 N 极排斥磁铁；从磁铁侧看感应电流为逆时针（来拒去留）。'
+      },
+      quiz: {
+        q: '一个 n = 100 匝的闭合线圈，穿过每匝的磁通量在 0.20 s 内均匀增加了 0.004 Wb。这段时间内感应电动势的大小与方向是：',
+        options: [
+          { text: '2.0 V；感应电流的磁场方向与原磁通增加的方向相反', ok: true, fb: '正确！E = n·ΔΦ/Δt = 100 × 0.004 / 0.20 = 2.0 V；由楞次定律，感应电流的磁场要阻碍原磁通增加，方向与原磁通增加的方向相反。' },
+          { text: '0.4 V；感应电流的磁场方向与原磁通增加的方向相反', ok: false, fb: '0.4 V 漏乘了线圈匝数 n。法拉第定律是 E = n·ΔΦ/Δt：100 × 0.004 / 0.20 = 2.0 V。' },
+          { text: '2.0 V；感应电流的磁场方向与原磁通增加的方向相同', ok: false, fb: '大小 2.0 V 正确，但方向错：楞次定律要求感应磁场阻碍原磁通增加，应与原磁通方向相反（增反减同），否则会“助长”变化。' }
+        ]
+      }
+    });
+
+    const canvas = document.getElementById('stageCanvas');
+    const ctx = canvas.getContext('2d');
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const A = 0.005;        // 线圈面积 m²
+    const F_A = 2.2;        // 磁通分布尺度 cm
+    const AUTO_V = 2.0;     // 自动运动速度 cm/s
+    const DEFAULT = { d: 4.0, B0: 0.80, n: 100, pole: 1, autoDir: 0, playing: !reduceMotion };
+
+    const state = Object.assign({}, DEFAULT, { v: 0, dPrev: DEFAULT.d, paused: reduceMotion });
+    let lastRep = 0;
+
+    const els = {
+      d: document.getElementById('in-d'), B0: document.getElementById('in-B0'), n: document.getElementById('in-n'),
+      pvD: document.getElementById('pv-d'), pvB: document.getElementById('pv-B0'), pvN: document.getElementById('pv-n'),
+      tip: document.getElementById('paramTip'), playBtn: document.getElementById('playBtn'), resetBtn: document.getElementById('resetBtn')
+    };
+
+    function f(d) { return Math.pow(1 + (d / F_A) * (d / F_A), -1.5); }
+    function fprime(d) {
+      const h = 0.005;
+      return (f(d + h) - f(d - h)) / (2 * h);
+    }
+    function physics() {
+      const d = state.d;
+      const fluxWb = state.B0 * A * f(d);                 // 磁通量大小（Wb）
+      const fp = fprime(d);                                // 每 cm 变化率，负值
+      const v = state.v;                                   // dd/dt cm/s（负=靠近，正=远离）
+      const active = Math.abs(v) > 0.03;
+      const rate = active ? state.pole * fp * v : 0;       // >0: 左向磁通增大（靠近 N / 远离 S）
+      const sign = !active ? 0 : (rate > 0 ? 1 : -1);      // +1: 从磁铁侧看逆时针；-1: 顺时针
+      const emfV = active ? state.n * state.B0 * A * Math.abs(fp) * Math.abs(v) * 0.01 : 0;
+      const approach = v < -0.03;
+      return {
+        fluxWb, fp, v, active, sign, emfV,
+        emfMv: emfV * 1000,
+        dPhidt: active ? state.n * state.B0 * A * fp * v * 0.01 : 0, // 每匝? 总磁链变化率 V 带符号
+        approach,
+        nearPole: sign > 0 ? 'N' : (sign < 0 ? 'S' : '—')
+      };
+    }
+
+    function sync() {
+      els.d.value = state.d;
+      els.B0.value = state.B0;
+      els.n.value = state.n;
+      els.pvD.textContent = fmt(state.d, 1) + ' cm';
+      els.pvB.textContent = fmt(state.B0, 2) + ' T';
+      els.pvN.textContent = state.n + ' 匝';
+      document.querySelectorAll('[data-pole]').forEach(function (b) {
+        b.classList.toggle('is-active', Number(b.dataset.pole) === state.pole);
+      });
+      document.querySelectorAll('[data-motion]').forEach(function (b) {
+        const active = state.autoDir === 0 ? b.dataset.motion === 'stop'
+          : (b.dataset.motion === 'near' && state.autoDir === 1) || (b.dataset.motion === 'far' && state.autoDir === -1);
+        b.classList.toggle('is-active', active);
+      });
+      if (els.playBtn) {
+        const paused = state.paused;
+        els.playBtn.textContent = paused ? '继续动画' : '暂停动画';
+        els.playBtn.setAttribute('aria-pressed', String(!paused));
+      }
+    }
+
+    function updateRep() {
+      const p = physics();
+      const poleName = state.pole > 0 ? 'N' : 'S';
+      const motionText = p.active ? (p.approach ? '靠近' : '远离') : '静止';
+      let phenomenon, verbal;
+      if (!p.active) {
+        phenomenon = '磁铁静止（或未运动）：穿过线圈的磁通量 Φ = ' + fmt(p.fluxWb * 1000, 3) + ' mWb 保持不变，ΔΦ/Δt = 0，感应电动势为 0，电流表指针不偏转。';
+        verbal = '磁铁静止 → 磁通量不变 → 无感应电动势和感应电流；只有磁通量发生变化时，闭合线圈中才会产生感应电流。';
+      } else {
+        const dirTxt = p.sign > 0 ? '逆时针' : '顺时针';
+        const relation = p.approach
+          ? '磁铁靠近使穿过线圈的磁通量增大，感应电流的磁场方向与原磁场相反，线圈右端面为 ' + p.nearPole + ' 极，与磁铁左端 ' + poleName + ' 极同名相斥（来拒）。'
+          : '磁铁远离使穿过线圈的磁通量减小，感应电流的磁场方向与原磁场相同，线圈右端面为 ' + p.nearPole + ' 极，与磁铁左端 ' + poleName + ' 极异名相吸（去留）。';
+        phenomenon = '磁铁左端为 ' + poleName + ' 极，正在' + motionText + '（v = ' + fmt(Math.abs(p.v), 2) + ' cm/s）：' +
+          '从磁铁一侧看电流为' + dirTxt + '；' + relation;
+        verbal = p.approach
+          ? '来拒：靠近使磁通增大 → 感应磁场反向 → 右端面同极排斥磁铁；E = n|ΔΦ/Δt|，磁通变化越快电动势越大。'
+          : '去留：远离使磁通减小 → 感应磁场同向 → 右端面异极吸引磁铁；E = n|ΔΦ/Δt|，磁通变化越快电动势越大。';
+      }
+      document.getElementById('repPhenomenon').textContent = phenomenon;
+      document.getElementById('repNumeric').textContent =
+        'd=' + fmt(state.d, 1) + ' cm；v=' + fmt(p.v, 2) + ' cm/s（' + motionText + '）；Φ=' + fmt(p.fluxWb * 1000, 3) + ' mWb；' +
+        '|dΦ/dt|=' + fmt(Math.abs(p.fp) * Math.abs(p.v) * 0.01, 4) + ' Wb/s；E=n·|dΦ/dt|=' + fmt(p.emfMv, 2) + ' mV';
+      document.getElementById('repFormula').textContent =
+        'E = n·|ΔΦ/Δt| = n·B₀·A·|df/dd|·|v|（V）；楞次定律：感应电流的磁场总要阻碍原磁通量的变化（增反减同）';
+      document.getElementById('repVerbal').textContent = verbal;
+
+      els.tip.textContent = '磁通量 Φ = ' + fmt(p.fluxWb * 1000, 3) + ' mWb（每匝）；感应电动势 E ≈ ' + fmt(p.emfMv, 2) +
+        ' mV；当前运动：' + motionText + (p.active ? '，感应电流从磁铁侧看为' + (p.sign > 0 ? '逆时针' : '顺时针') : '') + '。';
+    }
+
+    function roundRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+    function arrow(x1, y1, x2, y2, color, lw) {
+      const ang = Math.atan2(y2 - y1, x2 - x1);
+      const head = Math.min(11, Math.hypot(x2 - x1, y2 - y1) * 0.4);
+      ctx.save();
+      ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = lw || 2;
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - head * Math.cos(ang - 0.42), y2 - head * Math.sin(ang - 0.42));
+      ctx.lineTo(x2 - head * Math.cos(ang + 0.42), y2 - head * Math.sin(ang + 0.42));
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+    function circularArrow(cx, cy, rad, sign, color) {
+      // sign +1: 逆时针（从观察者看）；sign -1: 顺时针
+      const ccw = sign > 0;
+      const start = -Math.PI / 2;
+      const sweep = (ccw ? -1 : 1) * Math.PI * 1.55;
+      const end = start + sweep;
+      ctx.save();
+      ctx.strokeStyle = color; ctx.lineWidth = 3; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.arc(cx, cy, rad, start, end, ccw); ctx.stroke();
+      // 箭头
+      const tx = Math.cos(end), ty = Math.sin(end);
+      const dir = ccw ? -1 : 1;
+      const ux = -Math.sin(end) * dir, uy = Math.cos(end) * dir;
+      const px = cx + rad * tx, py = cy + rad * ty;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(px + ux * 8, py + uy * 8);
+      ctx.lineTo(px - uy * 6 - ux * 2, py + ux * 6 - uy * 2);
+      ctx.lineTo(px + uy * 6 - ux * 2, py - ux * 6 - uy * 2);
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+
+    function draw() {
+      const fit = LessonShell.fit(canvas);
+      const w = fit.w, h = fit.h, dpr = fit.dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      const p = physics();
+      const compact = w < 520;
+      const axisY = h * (compact ? 0.40 : 0.44);
+      const coilX = w * (compact ? 0.17 : 0.17);
+      const coilR = Math.min(compact ? 48 : 72, h * (compact ? 0.145 : 0.23));
+      const magLen = clamp(w * 0.27, 62, 150);
+      const magH = compact ? 36 : 46;
+      const pxPerCm = Math.max(18, (w - 24 - magLen - (coilX + 70)) / 7);
+      const faceX = coilX + 58 + state.d * pxPerCm;
+
+      // 背景基线
+      ctx.strokeStyle = 'rgba(160,205,220,0.16)'; ctx.lineWidth = 1; ctx.setLineDash([4, 5]);
+      ctx.beginPath(); ctx.moveTo(0, axisY); ctx.lineTo(w, axisY); ctx.stroke(); ctx.setLineDash([]);
+
+      // 线圈（侧视：5 个椭圆环）
+      const loops = 5;
+      for (let i = loops - 1; i >= 0; i--) {
+        const lx = coilX + i * 8 - 16;
+        ctx.beginPath();
+        ctx.ellipse(lx, axisY, compact ? 7 : 10, coilR, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = p.active ? COL.gold : 'rgba(255,209,102,0.62)';
+        ctx.lineWidth = p.active ? 3 : 2;
+        ctx.stroke();
+      }
+      // 线圈端面与标注
+      ctx.fillStyle = COL.muted; ctx.font = (compact ? 9 : 11) + 'px ui-monospace, monospace';
+      ctx.fillText('线圈 n = ' + state.n + ' 匝（侧视）', Math.max(4, coilX - (compact ? 22 : 34)), axisY + coilR + (compact ? 14 : 20));
+
+      // 磁铁
+      const mx = faceX, my = axisY - magH / 2;
+      const half = magLen / 2;
+      const leftPole = state.pole > 0 ? 'N' : 'S';
+      const rightPole = state.pole > 0 ? 'S' : 'N';
+      const cN = COL.coral, cS = COL.blue;
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 4;
+      ctx.fillStyle = leftPole === 'N' ? cN : cS;
+      roundRect(mx, my, half, magH, 4); ctx.fill();
+      ctx.fillStyle = rightPole === 'N' ? cN : cS;
+      roundRect(mx + half, my, half, magH, 0); ctx.fill();
+      ctx.restore();
+      ctx.strokeStyle = 'rgba(240,247,249,0.55)'; ctx.lineWidth = 1.2;
+      roundRect(mx, my, magLen, magH, 4); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(mx + half, my); ctx.lineTo(mx + half, my + magH); ctx.stroke();
+      ctx.font = '700 ' + (compact ? 15 : 18) + 'px ui-monospace, monospace';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#fff';
+      ctx.fillText(leftPole, mx + half / 2, axisY + 1);
+      ctx.fillText(rightPole, mx + half * 1.5, axisY + 1);
+      ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+
+      // 距离标注
+      const dimY = axisY + coilR + (compact ? 32 : 38);
+      if (faceX - coilX > 44) {
+        ctx.strokeStyle = 'rgba(155,178,189,0.55)'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(coilX + 8, axisY + coilR + 6); ctx.lineTo(coilX + 8, dimY); ctx.lineTo(faceX, dimY); ctx.lineTo(faceX, my + magH + 4); ctx.stroke();
+        ctx.fillStyle = COL.muted; ctx.font = '11px ui-monospace, monospace';
+        ctx.fillText('d = ' + fmt(state.d, 1) + ' cm', coilX + 12 + (faceX - coilX) * 0.34, dimY - 6);
+      }
+
+      // 运动箭头（磁铁上方）
+      if (p.active) {
+        const ax1 = mx + magLen / 2, ay = my - (compact ? 22 : 30);
+        const dir = p.approach ? -1 : 1;
+        arrow(ax1 - dir * 34, ay, ax1 + dir * 34, ay, COL.cyan, 2.4);
+        ctx.fillStyle = COL.cyan; ctx.font = (compact ? '11px' : '12px') + ' ui-monospace, monospace';
+        ctx.fillText((p.approach ? '靠近 v' : '远离 v') + ' = ' + fmt(Math.abs(p.v), 2) + ' cm/s', ax1 - (compact ? 46 : 42), compact ? ay + 15 : ay - 12);
+      }
+
+      // 作用力箭头（磁铁下方）：来拒（排斥→向右） / 去留（吸引→向左）
+      if (p.active) {
+        const fy = my + magH + (compact ? 22 : 30);
+        if (p.approach) {
+          arrow(faceX + 20, fy, faceX + 82, fy, COL.mint, 2.2);
+          ctx.fillStyle = COL.mint; ctx.font = '12px ui-monospace, monospace';
+          ctx.fillText('排斥（来拒）', faceX + 22, fy + 17);
+        } else {
+          arrow(faceX - 18, fy, faceX - 80, fy, COL.mint, 2.2);
+          ctx.fillStyle = COL.mint; ctx.font = '12px ui-monospace, monospace';
+          ctx.fillText('吸引（去留）', Math.max(4, faceX - 82), fy + 17);
+        }
+      }
+
+      // 电流方向与右端面磁极
+      if (compact) {
+        const ix = 42, iy = h - 78, rad = compact ? 14 : 25;
+        ctx.fillStyle = 'rgba(15,25,32,0.55)';
+        ctx.beginPath(); ctx.arc(ix, iy, rad + 7, 0, Math.PI * 2); ctx.fill();
+        if (p.active) {
+          const cc = p.sign > 0 ? COL.cyan : COL.coral;
+          circularArrow(ix, iy, rad, p.sign, cc);
+          ctx.fillStyle = cc; ctx.font = '600 12px ui-sans-serif, system-ui, sans-serif';
+          ctx.fillText('感应电流：' + (p.sign > 0 ? '逆时针' : '顺时针'), ix + rad + 12, iy - 1);
+          ctx.fillStyle = p.nearPole === 'N' ? COL.coral : COL.blue;
+          ctx.font = '11px ui-monospace, monospace';
+          ctx.fillText('右端面 ' + p.nearPole + ' 极（从磁铁侧看）', ix + rad + 12, iy + 15);
+        } else {
+          ctx.strokeStyle = COL.muted; ctx.lineWidth = 1.2; ctx.setLineDash([3, 4]);
+          ctx.beginPath(); ctx.arc(ix, iy, rad - 2, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+          ctx.fillStyle = COL.muted; ctx.font = '11px ui-sans-serif, system-ui, sans-serif';
+          ctx.fillText('无感应电流（磁通不变）', ix + rad + 12, iy + 4);
+        }
+      } else {
+        const iconX = coilX + 6, iconY = h - 104, rad = 25;
+        ctx.fillStyle = 'rgba(15,25,32,0.55)';
+        ctx.beginPath(); ctx.arc(iconX, iconY, rad + 10, 0, Math.PI * 2); ctx.fill();
+        if (p.active) {
+          circularArrow(iconX, iconY, rad, p.sign, p.sign > 0 ? COL.cyan : COL.coral);
+          ctx.fillStyle = p.sign > 0 ? COL.cyan : COL.coral;
+          ctx.font = '600 12px ui-sans-serif, system-ui, sans-serif';
+          ctx.fillText(p.sign > 0 ? '逆时针' : '顺时针', iconX - 20, iconY + rad + 23);
+          ctx.fillStyle = COL.muted; ctx.font = '10px ui-monospace, monospace';
+          ctx.fillText('从磁铁侧看', iconX - 26, iconY + rad + 37);
+          ctx.fillStyle = p.nearPole === 'N' ? COL.coral : COL.blue;
+          ctx.font = '700 13px ui-monospace, monospace';
+          ctx.fillText('右端面 ' + p.nearPole + ' 极', Math.max(4, iconX - 30), iconY - rad - 15);
+        } else {
+          ctx.strokeStyle = COL.muted; ctx.lineWidth = 1.2; ctx.setLineDash([3, 4]);
+          ctx.beginPath(); ctx.arc(iconX, iconY, rad - 4, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+          ctx.fillStyle = COL.muted; ctx.font = '11px ui-sans-serif, system-ui, sans-serif';
+          ctx.fillText('无感应电流', iconX - 30, iconY + 4);
+        }
+      }
+
+      // 电流表 G（右下）
+      const gx = w - (compact ? 62 : 84), gy = h - 108, gr = compact ? 30 : 36;
+      ctx.fillStyle = 'rgba(15,25,32,0.62)';
+      ctx.beginPath(); ctx.arc(gx, gy, gr + 4, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = COL.muted; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(gx, gy, gr, 0, Math.PI * 2); ctx.stroke();
+      // 刻度
+      for (let k = -3; k <= 3; k++) {
+        const a = -Math.PI / 2 + k * (Math.PI / 7.2);
+        const x1 = gx + Math.cos(a) * (gr - 7), y1 = gy + Math.sin(a) * (gr - 7);
+        const x2 = gx + Math.cos(a) * (gr - 1), y2 = gy + Math.sin(a) * (gr - 1);
+        ctx.strokeStyle = k === 0 ? COL.muted : 'rgba(155,178,189,0.55)'; ctx.lineWidth = k === 0 ? 1.5 : 1;
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      }
+      const frac = clamp(p.emfMv / 2.5, 0, 1);
+      const needleAngle = -Math.PI / 2 + p.sign * frac * (Math.PI / 3.1);
+      ctx.strokeStyle = p.sign === 0 ? COL.muted : (p.sign > 0 ? COL.cyan : COL.coral); ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx + Math.cos(needleAngle) * (gr - 8), gy + Math.sin(needleAngle) * (gr - 8)); ctx.stroke();
+      ctx.fillStyle = COL.stageText || '#f0f7f9';
+      ctx.beginPath(); ctx.arc(gx, gy, 3, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = COL.muted; ctx.font = '11px ui-monospace, monospace';
+      ctx.fillText('G', gx - 3, gy + gr + 16);
+      ctx.fillStyle = COL.gold; ctx.font = '11px ui-monospace, monospace';
+      ctx.fillText(p.emfMv.toFixed(2) + ' mV', gx - 30, gy - gr - 10);
+
+      // 顶部状态（窄屏放到图例下方）
+      const stLabel = !p.active ? '磁通不变 · E = 0' : (p.sign > 0 ? '感应电流逆时针' : '感应电流顺时针');
+      ctx.font = '600 ' + (compact ? 11 : 12) + 'px ui-sans-serif, system-ui, sans-serif';
+      const tw = ctx.measureText(stLabel).width + 16;
+      const tagY = compact ? 62 : 12;
+      ctx.fillStyle = 'rgba(15,25,32,0.8)';
+      ctx.fillRect(w - tw - 12, tagY, tw, 26);
+      ctx.strokeStyle = !p.active ? COL.muted : (p.sign > 0 ? COL.cyan : COL.coral); ctx.lineWidth = 1;
+      ctx.strokeRect(w - tw - 12, tagY, tw, 26);
+      ctx.fillStyle = !p.active ? COL.muted : (p.sign > 0 ? COL.cyan : COL.coral);
+      ctx.fillText(stLabel, w - tw - 4, tagY + 18);
+    }
+
+    function setMotion(dir, opts) {
+      state.autoDir = dir;
+      if (dir !== 0) state.paused = false;
+      sync();
+      draw();
+      if (!(opts && opts.silent)) shell.toast(dir === 1 ? '磁铁开始靠近线圈' : dir === -1 ? '磁铁开始远离线圈' : '磁铁静止');
+    }
+    function setPole(pole, opts) {
+      state.pole = pole; sync(); updateRep(); draw();
+      if (!(opts && opts.silent)) shell.toast('磁铁左端现在是 ' + (pole > 0 ? 'N 极' : 'S 极') + '朝向线圈');
+    }
+
+    els.d.addEventListener('input', function () {
+      state.d = Number(els.d.value); state.autoDir = 0;
+      shell.recordExplore(); sync(); updateRep();
+    });
+    els.B0.addEventListener('input', function () {
+      state.B0 = Number(els.B0.value); shell.recordExplore(); sync(); updateRep(); draw();
+    });
+    els.n.addEventListener('input', function () {
+      state.n = Number(els.n.value); shell.recordExplore(); sync(); updateRep(); draw();
+    });
+    document.querySelectorAll('[data-motion]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const m = btn.dataset.motion;
+        shell.recordExplore();
+        setMotion(m === 'near' ? 1 : m === 'far' ? -1 : 0);
+      });
+    });
+    document.querySelectorAll('[data-pole]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        shell.recordExplore(); setPole(Number(btn.dataset.pole));
+      });
+    });
+    document.querySelectorAll('[data-preset]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const id = btn.dataset.preset;
+        state.playing = true; state.paused = false;
+        if (id === 'near') { state.d = 5.0; state.pole = 1; state.autoDir = 1; }
+        if (id === 'far') { state.d = 2.0; state.pole = 1; state.autoDir = -1; }
+        if (id === 'stop') { state.d = 4.0; state.pole = 1; state.autoDir = 0; }
+        if (id === 'strong') { state.d = 5.0; state.pole = 1; state.B0 = 1.2; state.n = 200; state.autoDir = 1; }
+        if (id === 'spole') { state.d = 5.0; state.pole = -1; state.autoDir = 1; }
+        shell.recordExplore(); sync(); updateRep(); draw();
+        shell.toast('已应用预设：' + btn.textContent.trim());
+      });
+    });
+    els.resetBtn.addEventListener('click', function () {
+      Object.assign(state, DEFAULT, { v: 0, dPrev: state.d, paused: reduceMotion });
+      state.d = DEFAULT.d; state.autoDir = 0; state.paused = reduceMotion;
+      shell.recordExplore(); sync(); updateRep(); draw();
+      shell.toast('已恢复标准参数（学习进度保留）');
+    });
+    els.playBtn.addEventListener('click', function () {
+      state.paused = !state.paused; sync();
+      shell.toast(state.paused ? '已暂停动画' : '已继续动画');
+    });
+    canvas.addEventListener('keydown', function (e) {
+      if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+      e.preventDefault();
+      state.autoDir = 0;
+      state.d = clamp(state.d + (e.key === 'ArrowLeft' ? -0.15 : 0.15), 1, 7);
+      shell.recordExplore(); sync(); updateRep();
+    });
+
+    let lastTime = performance.now();
+    function tick(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      if (!state.paused && state.autoDir !== 0) {
+        // autoDir = +1 表示靠近（d 减小），-1 表示远离（d 增大）
+        state.d = clamp(state.d - state.autoDir * AUTO_V * dt, 1, 7);
+        if (state.d <= 1 || state.d >= 7) state.autoDir = 0;
+        els.d.value = state.d;
+        sync();
+      }
+      const vRaw = dt > 0 ? clamp((state.d - state.dPrev) / dt, -4, 4) : 0;
+      state.dPrev = state.d;
+      state.v += (vRaw - state.v) * Math.min(1, dt * 14);
+      if (Math.abs(state.v) < 0.02) state.v = 0;
+      if (now - lastRep > 90) { updateRep(); lastRep = now; }
+      draw();
+      requestAnimationFrame(tick);
+    }
+
+    sync(); updateRep(); draw();
+    requestAnimationFrame(tick);
+  })();
+  </script>
+</body>
+</html>

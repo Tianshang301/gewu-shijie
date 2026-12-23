@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="格物视界精做课时：孟德尔一对相对性状杂交、Aa×Aa 的 3:1 比例与大样本随机模拟。">
+  <title>Aa × Aa 的子代，为什么总是 3 : 1？ · 格物视界</title>
+  <link rel="stylesheet" href="lesson-ui.css">
+</head>
+<body data-subject="bio">
+  <a class="skip-link" href="#lessonShell">跳到课时主体</a>
+
+  <header class="lesson-header">
+    <div class="lesson-header-inner">
+      <a class="lesson-brand" href="../index.html#studentHome" aria-label="返回格物视界学习首页">
+        <svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect x="2" y="2" width="32" height="32" stroke="currentColor" stroke-width="1.5"/><circle cx="18" cy="18" r="8" stroke="currentColor" stroke-width="1.5"/><path d="M18 2v32M2 18h32" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3"/><circle cx="26" cy="12" r="2.5" fill="currentColor"/></svg>
+        <span><span class="brand-text">格物视界</span><small>STEM VISUAL ATLAS · LESSON</small></span>
+      </a>
+      <div class="lesson-meta">
+        <span class="subject-tag">生物 · 必修2 遗传与进化</span>
+        <span class="lesson-id">BIO-B2-MENDEL-01</span>
+        <a class="lesson-back" href="../index.html#studentHome">← <span class="back-text">返回学习首页</span></a>
+      </div>
+    </div>
+  </header>
+
+  <main class="lesson-main">
+    <section class="lesson-hero" aria-labelledby="lessonTitle">
+      <div>
+        <div class="eyebrow">MENDEL'S FIRST LAW · 分离定律</div>
+        <h1 id="lessonTitle">Aa × Aa 的子代，<br>为什么总是 3 : 1？</h1>
+        <p class="lead">2×2 棋盘说：显性 : 隐性 = 3 : 1。可为什么一株豌豆只结 4 粒种子时，可能全是显性？调小、调大样本量，亲手做孟德尔的随机试验——比例不是“每一胎必然”，而是大量后代趋近的理论概率。</p>
+      </div>
+      <aside class="lesson-goal" aria-label="学习目标">
+        <strong>学完你能</strong>
+        <ul>
+          <li>用配子棋盘解释 Aa × Aa 子代 1 AA : 2 Aa : 1 aa、3 : 1 的来源；</li>
+          <li>说明测交 Aa × aa 为什么预期显性 : 隐性 = 1 : 1；</li>
+          <li>区分小样本波动与大样本收敛，解释 3 : 1 是统计比例而非必然。</li>
+        </ul>
+      </aside>
+    </section>
+
+    <section class="lesson-shell" id="lessonShell" aria-label="孟德尔一对相对性状杂交交互课时">
+      <div class="lesson-topbar">
+        <div class="phase-tabs" id="phaseTabs"></div>
+        <div class="lesson-actions">
+          <button class="tool-btn" id="resetBtn" type="button" title="清空累计随机试验">清空／复位</button>
+          <span class="status-chip" id="lessonStatus"></span>
+        </div>
+      </div>
+      <div class="coach-bar">
+        <span class="coach-step" id="coachStep"></span>
+        <p id="coachText"></p>
+      </div>
+
+      <div class="lesson-grid">
+        <div class="stage-col">
+          <div class="stage-head">
+            <span class="stage-title">配子棋盘与随机受精模拟（豌豆一对相对性状）</span>
+            <span class="stage-pill">CANVAS 2D · 蒙特卡洛抽样</span>
+          </div>
+          <div class="stage-wrap" id="stageWrap">
+            <canvas id="stageCanvas" tabindex="0" aria-label="孟德尔杂交模拟画布：左侧为 2×2 配子棋盘，右侧为累计显隐性比例条形图。按回车或空格可模拟一组后代。"></canvas>
+            <div class="stage-legend" id="legend"></div>
+            <div class="stage-hint" id="stageHint"></div>
+          </div>
+          <div class="rep-bar">
+            <div class="rep-cell"><div class="rep-label">01 · 图像 / 现象</div><div class="rep-value" id="repPhenomenon"></div></div>
+            <div class="rep-cell"><div class="rep-label">02 · 数值读数</div><div class="rep-value mono" id="repNumeric"></div></div>
+            <div class="rep-cell"><div class="rep-label">03 · 符号公式</div><div class="rep-value formula" id="repFormula"></div></div>
+            <div class="rep-cell"><div class="rep-label">04 · 一句话规律</div><div class="rep-value" id="repVerbal"></div></div>
+          </div>
+        </div>
+
+        <aside class="inspector" aria-label="参数、预设与自检">
+          <div id="predictionMount"></div>
+
+          <div class="panel">
+            <div class="panel-title">亲本组合与样本量</div>
+            <div class="seg-row" role="group" aria-label="选择亲本组合">
+              <button class="dark-btn is-active" type="button" data-cross="mono">Aa × Aa（自交）</button>
+              <button class="dark-btn" type="button" data-cross="test">Aa × aa（测交）</button>
+            </div>
+            <div class="param-row" style="margin-top:12px">
+              <div class="param-label"><label for="in-n">每组模拟后代数 N</label><span class="param-value" id="pv-n"></span></div>
+              <input id="in-n" type="range" min="4" max="400" step="4" value="40">
+            </div>
+            <div class="seg-row" role="group" aria-label="随机模拟操作" style="margin-top:4px">
+              <button class="dark-btn" type="button" id="simBtn" style="border-color:var(--cyan);color:var(--cyan)">模拟一组 N 个后代</button>
+              <button class="dark-btn" type="button" id="autoBtn" aria-pressed="false">自动连续模拟</button>
+              <button class="dark-btn" type="button" id="clearBtn">清空累计</button>
+            </div>
+            <p class="tip-text" id="paramTip"></p>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title">对照预设</div>
+            <div class="preset-grid">
+              <button class="dark-btn" type="button" data-preset="small">小样本 N=8（波动大）</button>
+              <button class="dark-btn" type="button" data-preset="large">大样本 N=200（趋近 3:1）</button>
+              <button class="dark-btn" type="button" data-preset="testcross">测交验证 N=80（1:1）</button>
+            </div>
+          </div>
+
+          <div id="quizMount"></div>
+        </aside>
+      </div>
+
+      <div class="boundary-note" id="boundaryNote"></div>
+      <div class="lesson-footer">
+        <span>格物视界 · 高中生物 · 精做课时 · BIO-B2-MENDEL-01</span>
+        <a href="../index.html#studentHome">返回学习首页</a>
+      </div>
+    </section>
+  </main>
+
+  <script src="lesson-shell.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    const COL = LessonShell.COL, fmt = LessonShell.fmt, clamp = LessonShell.clamp;
+
+    const shell = LessonShell.init({
+      lessonId: 'BIO-B2-MENDEL-01',
+      title: 'Aa × Aa 的子代，为什么总是 3 : 1？',
+      legend: '<span class="legend-pill"><i class="legend-dot" style="background:' + COL.gold + '"></i>显性（AA / Aa）</span>' +
+        '<span class="legend-pill"><i class="legend-dot" style="background:' + COL.blue + '"></i>隐性（aa）</span>' +
+        '<span class="legend-pill"><i class="legend-dot" style="background:' + COL.cyan + '"></i>配子棋盘</span>',
+      hint: '点「模拟一组」做随机受精试验 · 画布聚焦后按空格 / 回车快速模拟一组',
+      boundary: '模型按孟德尔单基因杂交的理想条件：A 对 a 完全显性、配子活力相同、受精随机且各基因型后代存活率相同；抽样由伪随机数实时产生，每次结果不同；图示棋盘表示等概率组合，不代表某一次真实家系的具体结果。',
+      steps: [
+        '孟德尔让 Aa × Aa 的豌豆自交，统计大量后代得到显性 : 隐性 ≈ 3 : 1。可一株豌豆只结 4 粒种子时，为什么可能全是显性、一株隐性都没有？',
+        '先别点模拟：每株只结 4 粒种子，有人认为「既然 3 : 1 是定律，4 粒里一定恰好 3 显 1 隐」。你判断对吗？先提交预测，再解锁随机试验。',
+        '选择亲本组合（Aa × Aa 或测交 Aa × aa），拖动每组样本量 N，点「模拟一组」或「自动连续模拟」。观察左侧配子棋盘与右侧累计比例。',
+        '棋盘法：Aa 产生 A、a 两种配子各占 1/2；随机受精得 1/4 AA + 2/4 Aa + 1/4 aa。AA 和 Aa 都表现显性，所以显性 : 隐性 = 3 : 1。',
+        '辨一辨：先用小样本 N=8 多模拟几次，可能得到 7:1、全显或 1:1；再把 N 调到 200 以上连续模拟，显性频率会稳定接近 75%。切到测交 Aa × aa，观察理论 1 : 1。',
+        '推理：从 Aa × Aa 的显性后代中随机取一株，它是 AA 还是 Aa？AA : Aa = 1 : 2，所以它是杂合子 Aa 的概率为 2/3。',
+        '3 : 1 是大量随机受精后代的统计期望比例，不是小样本的必然结果；样本量越大，实际频率越趋近理论概率；测交 Aa × aa 预期 1 : 1，可用来验证假说。'
+      ],
+      prediction: {
+        q: '豌豆 Aa × Aa 杂交，每株结 4 粒种子。某同学认为这 4 粒种子萌发后一定是 3 株显性、1 株隐性。你判断：',
+        options: [
+          { text: '不一定；3 : 1 是大量子代的统计比例，4 个后代的波动很大', ok: true, fb: '对！每个后代是显性还是隐性由配子随机结合决定，单个后代显性概率 3/4；4 个后代可能全显、3:1、2:2，甚至出现隐性。只有样本量足够大，显性频率才会趋近 3/4（3 : 1）。' },
+          { text: '一定；3 : 1 是分离定律，每 4 粒就必然符合', ok: false, fb: '分离定律给出的是大量后代的期望比例，不是“每 4 个必然 3 : 1”。4 个样本太小，随机波动很常见。' },
+          { text: '不一定；但后代数量越少，比例越接近 3 : 1', ok: false, fb: '说反了：样本量越小，随机波动越大，比例越不稳定；样本量越大，实际比例才会趋近理论值 3 : 1。' }
+        ],
+        result: '模型结果：3 : 1 是大量随机受精后代的理论统计比例；样本只有 4 个时波动很大，不一定恰好 3 显 1 隐。'
+      },
+      quiz: {
+        q: 'Aa × Aa 的子代中，随机选取一株表现为显性的个体，它是杂合子 Aa 的概率是：',
+        options: [
+          { text: '2/3', ok: true, fb: '正确！子代中 AA : Aa : aa = 1 : 2 : 1，显性个体为 AA 和 Aa，共占 3 份；其中 Aa 占 2 份，所以概率是 2/3。' },
+          { text: '1/2', ok: false, fb: '1/2 是 Aa 在全部子代中的比例（2/4）。题目已限定「表现为显性」，样本空间缩小为 AA + Aa 共 3 份，Aa 占 2 份，应为 2/3。' },
+          { text: '3/4', ok: false, fb: '3/4 是显性个体占全部子代的比例，不是显性个体中杂合子的比例。在显性群体里 AA : Aa = 1 : 2，所以 Aa 占 2/3。' }
+        ]
+      }
+    });
+
+    const canvas = document.getElementById('stageCanvas');
+    const ctx = canvas.getContext('2d');
+    const state = {
+      cross: 'mono',
+      N: 40,
+      counts: { AA: 0, Aa: 0, aa: 0 },
+      total: 0,
+      lastBatch: 0,
+      auto: false
+    };
+    let autoTimer = null;
+
+    const els = {
+      n: document.getElementById('in-n'), pvN: document.getElementById('pv-n'), tip: document.getElementById('paramTip'),
+      simBtn: document.getElementById('simBtn'), autoBtn: document.getElementById('autoBtn'), clearBtn: document.getElementById('clearBtn'),
+      resetBtn: document.getElementById('resetBtn')
+    };
+
+    function crossInfo() {
+      const mono = state.cross === 'mono';
+      return mono
+        ? {
+            id: 'mono',
+            gamCol: ['A', 'a'], gamRow: ['A', 'a'],
+            cells: [['AA', 'Aa'], ['Aa', 'aa']],
+            expected: { AA: 0.25, Aa: 0.50, aa: 0.25 },
+            domP: 0.75,
+            label: 'Aa × Aa',
+            ratioText: '3 : 1',
+            genomeText: '1 AA : 2 Aa : 1 aa'
+          }
+        : {
+            id: 'test',
+            gamCol: ['A', 'a'], gamRow: ['a', 'a'],
+            cells: [['Aa', 'Aa'], ['aa', 'aa']],
+            expected: { AA: 0, Aa: 0.5, aa: 0.5 },
+            domP: 0.5,
+            label: 'Aa × aa（测交）',
+            ratioText: '1 : 1',
+            genomeText: '1 Aa : 1 aa'
+          };
+    }
+
+    function sync() {
+      els.n.value = state.N;
+      els.pvN.textContent = 'N = ' + state.N;
+      document.querySelectorAll('[data-cross]').forEach(function (b) {
+        b.classList.toggle('is-active', b.dataset.cross === state.cross);
+      });
+      if (els.autoBtn) {
+        els.autoBtn.textContent = state.auto ? '停止连续模拟' : '自动连续模拟';
+        els.autoBtn.setAttribute('aria-pressed', String(state.auto));
+        els.autoBtn.style.borderColor = state.auto ? 'var(--gold)' : '';
+        els.autoBtn.style.color = state.auto ? 'var(--gold)' : '';
+      }
+      const info = crossInfo();
+      const dom = state.counts.AA + state.counts.Aa, rec = state.counts.aa;
+      if (state.total === 0) {
+        els.tip.textContent = '尚未模拟。当前：' + info.label + '，理论 ' + info.genomeText + '，显性 : 隐性 = ' + info.ratioText + '。';
+      } else {
+        els.tip.textContent = '累计 ' + state.total + ' 个后代：显性 ' + dom + '（' + fmt(dom / state.total * 100, 1) + '%），隐性 ' + rec +
+          '（' + fmt(rec / state.total * 100, 1) + '%）；理论显性比例 ' + fmt(info.domP * 100, 0) + '%。';
+      }
+    }
+
+    function updateRep() {
+      const info = crossInfo();
+      const { AA, Aa, aa } = state.counts;
+      const dom = AA + Aa, rec = aa, total = state.total;
+      const obsDom = total ? dom / total : 0;
+      const ratio = total ? (rec > 0 ? (dom / rec) : Infinity) : NaN;
+
+      if (!total) {
+        document.getElementById('repPhenomenon').textContent = '还没有模拟后代。点击「模拟一组 N 个后代」，观察' + info.label + '子代中显性与隐性的累计比例如何随样本量变化。';
+        document.getElementById('repNumeric').textContent = 'AA = 0，Aa = 0，aa = 0；显性 = 0，隐性 = 0；累计 n = 0；本组 n = 0。';
+      } else {
+        const ratioTxt = !isFinite(ratio) ? '隐性暂为 0，比值 ∞' : fmt(ratio, 2) + ' : 1';
+        document.getElementById('repPhenomenon').textContent =
+          '累计模拟 ' + total + ' 个后代：显性 ' + dom + ' 株（' + fmt(obsDom * 100, 1) + '%），隐性 ' + rec + ' 株（' + fmt(rec / total * 100, 1) +
+          '%）；显 : 隐 ≈ ' + ratioTxt + '，理论为 ' + info.ratioText + '（显性 ' + fmt(info.domP * 100, 0) + '%）。';
+        document.getElementById('repNumeric').textContent =
+          'AA = ' + AA + '，Aa = ' + Aa + '，aa = ' + aa + '；显性（AA + Aa）= ' + dom + '，隐性（aa）= ' + rec +
+          '；累计 n = ' + total + '；本组 N = ' + state.lastBatch + '；显性频率 = ' + fmt(obsDom * 100, 2) + '%。';
+      }
+      document.getElementById('repFormula').textContent = info.id === 'mono'
+        ? 'Aa × Aa：配子 A、a 各 1/2 → 子代 1/4 AA + 2/4 Aa + 1/4 aa → 显性（AA + Aa）: 隐性（aa）= 3 : 1'
+        : 'Aa × aa（测交）：Aa 产生 A、a 配子各 1/2，aa 只产生 a → 1/2 Aa + 1/2 aa → 显性 : 隐性 = 1 : 1';
+      document.getElementById('repVerbal').textContent = info.id === 'mono'
+        ? '3 : 1 是大量随机受精后代的统计期望比例，不是每株或每组的必然结果；样本量越大，显性频率越稳定地接近 75%。'
+        : '测交中 Aa 亲本产生 A、a 两种配子之比为 1 : 1，隐性亲本只产生 a 配子，因此子代显性 : 隐性预期为 1 : 1；样本越大越接近。';
+    }
+
+    function simulateBatch() {
+      const info = crossInfo();
+      let AA = 0, Aa = 0, aa = 0;
+      for (let i = 0; i < state.N; i++) {
+        const g1 = Math.random() < 0.5 ? 'A' : 'a';
+        const g2 = info.id === 'mono' ? (Math.random() < 0.5 ? 'A' : 'a') : 'a';
+        if (g1 === 'A' && g2 === 'A') AA++;
+        else if (g1 === 'a' && g2 === 'a') aa++;
+        else Aa++;
+      }
+      state.counts.AA += AA; state.counts.Aa += Aa; state.counts.aa += aa;
+      state.total += state.N; state.lastBatch = state.N;
+      updateRep(); sync(); draw();
+    }
+
+    function clearCounts() {
+      state.counts = { AA: 0, Aa: 0, aa: 0 }; state.total = 0; state.lastBatch = 0;
+      updateRep(); sync(); draw();
+    }
+
+    function stopAuto() {
+      state.auto = false;
+      if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+      sync();
+    }
+    function startAuto() {
+      state.auto = true;
+      if (autoTimer) clearInterval(autoTimer);
+      autoTimer = setInterval(function () { if (state.auto && !document.hidden) simulateBatch(); }, 320);
+      sync();
+    }
+
+    function roundRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function draw() {
+      const fit = LessonShell.fit(canvas);
+      const w = fit.w, h = fit.h, dpr = fit.dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      const info = crossInfo();
+      const compact = w < 560;
+
+      // ---------- 左侧：配子棋盘 ----------
+      const leftW = w * (compact ? 0.47 : 0.45);
+      const sq = clamp(Math.min(leftW - 46, h - (compact ? 265 : 240), 200), 88, 200);
+      const x0 = compact ? 30 : 52;
+      const topY = compact ? 86 : 104;
+      const cell = sq / 2;
+
+      ctx.fillStyle = COL.cyan; ctx.font = (compact ? '600 10px' : '600 11px') + ' ui-monospace, monospace';
+      ctx.fillText('配子棋盘 · ' + info.label, compact ? 14 : 22, compact ? 66 : 78);
+
+      // 表头：列配子 / 行配子
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      for (let c = 0; c < 2; c++) {
+        const gx = x0 + c * cell + cell / 2;
+        ctx.fillStyle = COL.cyan;
+        ctx.font = '700 ' + (compact ? 12 : 14) + 'px ui-monospace, monospace';
+        ctx.fillText(info.gamCol[c], gx, topY - 13);
+      }
+      for (let r = 0; r < 2; r++) {
+        const gy = topY + r * cell + cell / 2;
+        ctx.fillStyle = COL.cyan;
+        ctx.font = '700 ' + (compact ? 12 : 14) + 'px ui-monospace, monospace';
+        ctx.fillText(info.gamRow[r], x0 - 13, gy);
+      }
+      // 细胞
+      for (let r = 0; r < 2; r++) for (let c = 0; c < 2; c++) {
+        const gt = info.cells[r][c];
+        const domCell = gt !== 'aa';
+        const px = x0 + c * cell, py = topY + r * cell;
+        ctx.fillStyle = domCell ? 'rgba(255,209,102,0.22)' : 'rgba(141,168,255,0.24)';
+        ctx.fillRect(px, py, cell, cell);
+        ctx.strokeStyle = domCell ? 'rgba(255,209,102,0.65)' : 'rgba(141,168,255,0.7)';
+        ctx.lineWidth = 1.3; ctx.strokeRect(px, py, cell, cell);
+        ctx.fillStyle = domCell ? COL.gold : COL.blue;
+        ctx.font = '700 ' + Math.round(cell * 0.3) + 'px ui-monospace, monospace';
+        ctx.fillText(gt, px + cell / 2, py + cell / 2 - 4);
+        ctx.fillStyle = 'rgba(240,247,249,0.65)';
+        ctx.font = (compact ? 9 : 10) + 'px ui-monospace, monospace';
+        ctx.fillText('1/4', px + cell / 2, py + cell / 2 + cell * 0.24);
+      }
+      ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+      // 棋盘下方标注
+      const capY = topY + sq + (compact ? 22 : 30);
+      ctx.fillStyle = COL.gold; ctx.font = '700 ' + (compact ? 11 : 14) + 'px ui-sans-serif, system-ui, sans-serif';
+      ctx.fillText(compact ? info.genomeText : '理论：' + info.genomeText, compact ? 14 : 22, capY);
+      ctx.fillStyle = COL.cyan; ctx.font = (compact ? '10px' : '12px') + ' ui-monospace, monospace';
+      ctx.fillText(compact ? '显 : 隐 = ' + info.ratioText : '显性 : 隐性 = ' + info.ratioText + '（' + fmt(info.domP * 100, 0) + '% : ' + fmt((1 - info.domP) * 100, 0) + '%）', compact ? 14 : 22, capY + (compact ? 16 : 20));
+
+      // ---------- 右侧：累计比例 ----------
+      const rx = leftW + (compact ? 8 : 26), rw = w - rx - (compact ? 12 : 20);
+      const top = compact ? 86 : 104;
+      ctx.fillStyle = COL.cyan; ctx.font = (compact ? '600 10px' : '600 11px') + ' ui-monospace, monospace';
+      ctx.fillText('累计后代统计', rx, compact ? 66 : 78);
+
+      // 总计卡片
+      ctx.fillStyle = 'rgba(18,30,38,0.8)';
+      roundRect(rx, top, rw, compact ? 62 : 74, 6); ctx.fill();
+      ctx.strokeStyle = 'rgba(120,170,190,0.32)'; ctx.lineWidth = 1; ctx.stroke();
+      ctx.fillStyle = COL.muted; ctx.font = (compact ? 9 : 10) + 'px ui-monospace, monospace';
+      ctx.fillText('累计后代总数 n', rx + 10, top + 18);
+      ctx.fillStyle = COL.white; ctx.font = '700 ' + (compact ? 22 : 26) + 'px ui-monospace, monospace';
+      ctx.fillText(String(state.total), rx + 10, top + (compact ? 46 : 54));
+      ctx.fillStyle = COL.muted; ctx.font = (compact ? 9 : 10) + 'px ui-monospace, monospace';
+      ctx.fillText('本组 N = ' + state.N, rx + rw - (compact ? 52 : 62), top + 18);
+      const dom = state.counts.AA + state.counts.Aa, rec = state.counts.aa;
+      const pObs = state.total ? dom / state.total : 0;
+
+      // 条形图（观察 vs 理论）
+      const barY1 = top + (compact ? 82 : 96), barY2 = barY1 + (compact ? 42 : 50);
+      const barX = rx + (compact ? 34 : 42), barW = Math.max(40, rw - (compact ? 40 : 48));
+      const barH = compact ? 16 : 22;
+
+      function stackedBar(y, pDominant, alpha, label) {
+        ctx.fillStyle = COL.muted; ctx.font = (compact ? 9 : 10) + 'px ui-monospace, monospace';
+        ctx.fillText(label, rx, y + barH - 3);
+        ctx.fillStyle = 'rgba(141,168,255,' + (0.75 * alpha + 0.2) + ')';
+        ctx.fillRect(barX, y, barW, barH);
+        ctx.fillStyle = 'rgba(255,209,102,' + (0.9 * alpha + 0.08) + ')';
+        ctx.fillRect(barX, y, barW * clamp(pDominant, 0, 1), barH);
+        ctx.strokeStyle = 'rgba(240,247,249,0.35)'; ctx.lineWidth = 1; ctx.strokeRect(barX, y, barW, barH);
+        ctx.fillStyle = '#0f1a20';
+        ctx.font = '700 ' + (compact ? 10 : 11) + 'px ui-monospace, monospace';
+        if (pDominant > 0.18) ctx.fillText(fmt(pDominant * 100, 1) + '%', barX + 5, y + barH - (compact ? 4 : 6));
+        ctx.fillStyle = '#f0f7f9';
+        if (1 - pDominant > 0.18) ctx.fillText(fmt((1 - pDominant) * 100, 1) + '%', barX + barW * pDominant + 5, y + barH - (compact ? 4 : 6));
+      }
+      if (!state.total) {
+        ctx.fillStyle = COL.muted; ctx.font = (compact ? 9 : 10) + 'px ui-monospace, monospace';
+        ctx.fillText('观察', rx, barY1 + barH - 3);
+        ctx.fillStyle = 'rgba(240,247,249,0.14)';
+        ctx.fillRect(barX, barY1, barW, barH);
+        ctx.strokeStyle = 'rgba(240,247,249,0.35)'; ctx.lineWidth = 1; ctx.strokeRect(barX, barY1, barW, barH);
+        ctx.fillStyle = COL.muted; ctx.font = (compact ? 9 : 10) + 'px ui-monospace, monospace';
+        ctx.fillText('暂无数据，点击「模拟一组」', barX + 6, barY1 + barH - (compact ? 4 : 6));
+      } else {
+        stackedBar(barY1, pObs, 1, '观察');
+      }
+      stackedBar(barY2, info.domP, 0.55, '理论');
+
+      // 比例文字
+      const ty = barY2 + barH + (compact ? 26 : 32);
+      ctx.fillStyle = COL.gold; ctx.font = '700 ' + (compact ? 13 : 15) + 'px ui-monospace, monospace';
+      let ratioTxt;
+      if (!state.total) ratioTxt = '—';
+      else if (rec === 0) ratioTxt = '显 : 隐 = ' + dom + ' : 0（∞）';
+      else ratioTxt = '显 : 隐 = ' + fmt(dom / rec, 2) + ' : 1';
+      ctx.fillText(ratioTxt, rx, ty);
+      ctx.fillStyle = COL.muted; ctx.font = (compact ? 9 : 10) + 'px ui-monospace, monospace';
+      ctx.fillText('理论 ' + info.ratioText + ' · 显性 ' + fmt(info.domP * 100, 0) + '%', rx, ty + (compact ? 16 : 18));
+
+      if (!compact) {
+        // 基因型累计
+        const gy = ty + 46;
+        ctx.fillStyle = COL.muted; ctx.font = '11px ui-monospace, monospace';
+        ctx.fillText('累计基因型：AA = ' + state.counts.AA + '　Aa = ' + state.counts.Aa + '　aa = ' + state.counts.aa, rx, gy);
+        ctx.fillStyle = COL.muted; ctx.font = '11px ui-monospace, monospace';
+        ctx.fillText('每个后代由两个亲本随机各提供 1 个配子 → 独立重复试验', rx, gy + 20);
+      } else {
+        ctx.fillStyle = COL.muted; ctx.font = '9px ui-monospace, monospace';
+        ctx.fillText('AA ' + state.counts.AA + ' · Aa ' + state.counts.Aa + ' · aa ' + state.counts.aa, rx, ty + 34);
+      }
+      // 自动状态
+      if (state.auto) {
+        ctx.fillStyle = COL.mint; ctx.font = (compact ? 9 : 10) + 'px ui-monospace, monospace';
+        ctx.fillText('● 自动连续模拟中…', rx, h - (compact ? 12 : 18));
+      }
+      ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    }
+
+    function updateAll() { sync(); updateRep(); draw(); }
+
+    els.n.addEventListener('input', function () {
+      state.N = Number(els.n.value); shell.recordExplore(); sync();
+      els.tip.textContent = '每组模拟后代数：N = ' + state.N + '（累计不变，下一组按新 N 抽样）。';
+    });
+    els.simBtn.addEventListener('click', function () {
+      shell.recordExplore(); simulateBatch();
+      shell.toast('本组模拟 ' + state.N + ' 个后代，累计 ' + state.total + ' 个');
+    });
+    els.autoBtn.addEventListener('click', function () {
+      shell.recordExplore();
+      if (state.auto) { stopAuto(); shell.toast('已停止连续模拟'); }
+      else { startAuto(); if (!state.total) simulateBatch(); shell.toast('开始自动连续模拟：每约 0.3 秒增加一组，观察比例收敛'); }
+    });
+    els.clearBtn.addEventListener('click', function () {
+      shell.recordExplore(); clearCounts(); shell.toast('已清空累计随机试验记录');
+    });
+    els.resetBtn.addEventListener('click', function () {
+      stopAuto(); state.cross = 'mono'; state.N = 40; clearCounts();
+      shell.recordExplore(); updateAll();
+      shell.toast('已清空并恢复标准设置（学习进度保留）');
+    });
+    document.querySelectorAll('[data-cross]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (state.auto) stopAuto();
+        state.cross = btn.dataset.cross; shell.recordExplore();
+        clearCounts(); updateAll();
+        shell.toast('已切换亲本组合：' + crossInfo().label + '，累计已清空');
+      });
+    });
+    document.querySelectorAll('[data-preset]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (state.auto) stopAuto();
+        const id = btn.dataset.preset;
+        if (id === 'small') { state.cross = 'mono'; state.N = 8; }
+        if (id === 'large') { state.cross = 'mono'; state.N = 200; }
+        if (id === 'testcross') { state.cross = 'test'; state.N = 80; }
+        shell.recordExplore(); clearCounts(); simulateBatch();
+        shell.toast('已应用预设：' + btn.textContent.trim());
+      });
+    });
+    canvas.addEventListener('keydown', function (e) {
+      if (e.key !== ' ' && e.key !== 'Enter') return;
+      e.preventDefault(); shell.recordExplore(); simulateBatch();
+    });
+
+    updateAll();
+    window.addEventListener('resize', draw);
+  })();
+  </script>
+</body>
+</html>

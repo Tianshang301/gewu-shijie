@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="格物视界精做课时：带电粒子在匀强磁场中的匀速圆周运动、半径与周期。">
+  <title>带电粒子在匀强磁场里，为什么走圆？ · 格物视界</title>
+  <link rel="stylesheet" href="lesson-ui.css">
+</head>
+<body data-subject="physics">
+  <a class="skip-link" href="#lessonShell">跳到课时主体</a>
+
+  <header class="lesson-header">
+    <div class="lesson-header-inner">
+      <a class="lesson-brand" href="../index.html#studentHome" aria-label="返回格物视界学习首页">
+        <svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect x="2" y="2" width="32" height="32" stroke="currentColor" stroke-width="1.5"/><circle cx="18" cy="18" r="8" stroke="currentColor" stroke-width="1.5"/><path d="M18 2v32M2 18h32" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3"/><circle cx="26" cy="12" r="2.5" fill="currentColor"/></svg>
+        <span><span class="brand-text">格物视界</span><small>STEM VISUAL ATLAS · LESSON</small></span>
+      </a>
+      <div class="lesson-meta">
+        <span class="subject-tag">物理 · 选择性必修二</span>
+        <span class="lesson-id">PHYS-XB2-MAGFIELD-01</span>
+        <a class="lesson-back" href="../index.html#studentHome">← <span class="back-text">返回学习首页</span></a>
+      </div>
+    </div>
+  </header>
+
+  <main class="lesson-main">
+    <section class="lesson-hero" aria-labelledby="lessonTitle">
+      <div>
+        <div class="eyebrow">MAGNETIC FORCE · 洛伦兹力</div>
+        <h1 id="lessonTitle">带电粒子在匀强磁场里，<br>为什么走圆？</h1>
+        <p class="lead">速度垂直于磁场时，洛伦兹力始终与速度垂直——它只改变方向、不改变速率。拖动 v 与 B，观察轨迹半径、周期和旋转方向如何由 r = mv/(qB)、T = 2πm/(qB) 决定。</p>
+      </div>
+      <aside class="lesson-goal" aria-label="学习目标">
+        <strong>学完你能</strong>
+        <ul>
+          <li>由左手定则（或叉乘）判断正、负电荷在磁场中的偏转方向；</li>
+          <li>推导并运用 r = mv/(qB) 与 T = 2πm/(qB)；</li>
+          <li>解释 r 与 v 成正比、而 T 与 v 无关的原因。</li>
+        </ul>
+      </aside>
+    </section>
+
+    <section class="lesson-shell" id="lessonShell" aria-label="带电粒子磁场圆周运动交互课时">
+      <div class="lesson-topbar">
+        <div class="phase-tabs" id="phaseTabs"></div>
+        <div class="lesson-actions">
+          <button class="tool-btn" id="playBtn" type="button" aria-pressed="true" title="播放 / 暂停粒子运动">暂停粒子</button>
+          <button class="tool-btn" id="speedBtn" type="button" title="切换动画慢放倍率">慢放 1×</button>
+          <button class="tool-btn" id="resetBtn" type="button" title="恢复标准参数">复位模型</button>
+          <span class="status-chip" id="lessonStatus"></span>
+        </div>
+      </div>
+      <div class="coach-bar">
+        <span class="coach-step" id="coachStep"></span>
+        <p id="coachText"></p>
+      </div>
+
+      <div class="lesson-grid">
+        <div class="stage-col">
+          <div class="stage-head">
+            <span class="stage-title">匀强磁场中的匀速圆周运动（B 垂直纸面）</span>
+            <span class="stage-pill">CANVAS 2D · 真实 SI 读数</span>
+          </div>
+          <div class="stage-wrap" id="stageWrap">
+            <canvas id="stageCanvas" tabindex="0" aria-label="带电粒子磁场运动画布：显示磁场方向符号、圆周轨迹、速度矢量与洛伦兹力。方向键可调速度与磁感应强度。"></canvas>
+            <div class="stage-legend" id="legend"></div>
+            <div class="stage-hint" id="stageHint"></div>
+          </div>
+          <div class="rep-bar">
+            <div class="rep-cell"><div class="rep-label">01 · 图像 / 现象</div><div class="rep-value" id="repPhenomenon"></div></div>
+            <div class="rep-cell"><div class="rep-label">02 · 数值读数</div><div class="rep-value mono" id="repNumeric"></div></div>
+            <div class="rep-cell"><div class="rep-label">03 · 符号公式</div><div class="rep-value formula" id="repFormula"></div></div>
+            <div class="rep-cell"><div class="rep-label">04 · 一句话规律</div><div class="rep-value" id="repVerbal"></div></div>
+          </div>
+        </div>
+
+        <aside class="inspector" aria-label="参数、预设与自检">
+          <div id="predictionMount"></div>
+
+          <div class="panel">
+            <div class="panel-title">粒子与磁场参数</div>
+            <div class="param-row">
+              <div class="param-label"><label for="in-v">入射速度 v（×10⁶ m/s）</label><span class="param-value" id="pv-v"></span></div>
+              <input id="in-v" type="range" min="1.0" max="4.0" step="0.1" value="2.0">
+            </div>
+            <div class="param-row">
+              <div class="param-label"><label for="in-B">磁感应强度 B（T）</label><span class="param-value" id="pv-B"></span></div>
+              <input id="in-B" type="range" min="0.4" max="2.0" step="0.05" value="0.80">
+            </div>
+            <p class="tip-text" id="paramTip"></p>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title">电荷与磁场方向</div>
+            <div class="seg-row" role="group" aria-label="电荷正负">
+              <button class="dark-btn is-active" type="button" data-charge="1">电荷 +e（正）</button>
+              <button class="dark-btn" type="button" data-charge="-1">电荷 −e（负）</button>
+            </div>
+            <div class="seg-row" role="group" aria-label="磁场方向" style="margin-top:6px">
+              <button class="dark-btn is-active" type="button" data-field="in">B 向纸内 ×</button>
+              <button class="dark-btn" type="button" data-field="out">B 向纸外 ⊙</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title">对照预设</div>
+            <div class="preset-grid">
+              <button class="dark-btn" type="button" data-preset="standard">标准 v=2.0, B=0.80</button>
+              <button class="dark-btn" type="button" data-preset="v2">速度加倍 v=4.0</button>
+              <button class="dark-btn" type="button" data-preset="b2">磁场加倍 B=1.60</button>
+              <button class="dark-btn" type="button" data-preset="neg">反向电荷 q&lt;0</button>
+              <button class="dark-btn" type="button" data-preset="out">磁场向外 ⊙</button>
+            </div>
+          </div>
+
+          <div id="quizMount"></div>
+        </aside>
+      </div>
+
+      <div class="boundary-note" id="boundaryNote"></div>
+      <div class="lesson-footer">
+        <span>格物视界 · 高中物理 · 精做课时 · PHYS-XB2-MAGFIELD-01</span>
+        <a href="../index.html#studentHome">返回学习首页</a>
+      </div>
+    </section>
+  </main>
+
+  <script src="lesson-shell.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    const COL = LessonShell.COL, fmt = LessonShell.fmt, clamp = LessonShell.clamp;
+
+    const shell = LessonShell.init({
+      lessonId: 'PHYS-XB2-MAGFIELD-01',
+      title: '带电粒子在匀强磁场里，为什么走圆？',
+      legend: '<span class="legend-pill"><i class="legend-dot" style="background:' + COL.coral + '"></i>洛伦兹力 F</span>' +
+        '<span class="legend-pill"><i class="legend-line" style="background:' + COL.gold + '"></i>速度 v</span>' +
+        '<span class="legend-pill"><i class="legend-line dashed" style="background:' + COL.cyan + '"></i>半径 r 与轨道</span>' +
+        '<span class="legend-pill"><i class="legend-line" style="background:' + COL.mint + '"></i>运动轨迹</span>',
+      hint: '画布聚焦后：↑↓ 调速度 v · ←→ 调磁感应强度 B；其余参数用右侧滑块',
+      boundary: '取质子质量 m = 1.673×10⁻²⁷ kg，电荷量取 ±e（负电荷仍取同一质量，仅用于对比偏转方向）；忽略重力与电场；动画把真实回旋角频率 ω = qB/m 统一慢放 2.5×10⁻⁸ 倍，半径 r 与周期 T 读数均为真实 SI 数值换算。',
+      steps: [
+        '显像管里的电子束、回旋加速器里的质子，在磁场中都会拐弯。若粒子的速度方向与匀强磁场垂直，轨迹为什么会是一段圆弧？',
+        '先别拖 v：保持磁场 B 不变，把粒子速度 v 增大到原来的 2 倍。你预测轨道半径 r 与周期 T 会怎样变化？先提交预测，再解锁观察。',
+        '调节 v 与 B，观察半径 r 与速度箭头长度如何变化；切换电荷正负与磁场方向，看旋转方向怎样翻转。',
+        '洛伦兹力 F = qvB 始终垂直于速度 v，只改变速度方向、不改变速率，所以是匀速圆周运动：qvB = mv²/r → r = mv/(qB)；周期 T = 2πr/v = 2πm/(qB)，与 v、r 无关。',
+        '把 v 加倍，半径加倍而周期不变；再把 B 加倍，半径与周期都减半。用预设依次对比读数，注意区分「与 v 有关」和「与 v 无关」的量。',
+        '迁移：同种带电粒子以不同速度垂直射入同一匀强磁场，它们的周期相同、半径与速度成正比；若磁场方向变为垂直纸面向外，正电荷将沿顺时针还是逆时针偏转？用「磁场向外」预设验证。',
+        '垂直磁场方向入射的带电粒子只受洛伦兹力时做匀速圆周运动：半径 r = mv/(qB)、周期 T = 2πm/(qB)；旋转方向由电荷正负、速度方向与磁场方向共同决定。'
+      ],
+      prediction: {
+        q: '保持磁感应强度 B 不变，把粒子入射速度 v 增大为原来的 2 倍（仍垂直于 B）。你预测圆周半径 r 和周期 T 会怎样变化？',
+        options: [
+          { text: 'r 变为 2 倍，T 基本不变', ok: true, fb: '对！r = mv/(qB) 与 v 成正比，所以 r 加倍；T = 2πm/(qB) 只由比荷 q/m 与 B 决定，与 v 无关。' },
+          { text: 'r 变为 2 倍，T 也变为 2 倍', ok: false, fb: 'r 确实加倍，但周期不随 v 改变：v 变大时半径也按相同比例变大，绕一圈的周长与速率同比增大，T = 2πr/v 保持不变。' },
+          { text: 'r 和 T 都不变，因为洛伦兹力不做功', ok: false, fb: '洛伦兹力不做功说明速率不变，并不说明半径不变。由 qvB = mv²/r 得 r = mv/(qB)，r 与 v 成正比。' }
+        ],
+        result: '模型结果：r = mv/(qB) ∝ v，v 加倍则 r 加倍；T = 2πm/(qB) 与 v 无关，保持不变。'
+      },
+      quiz: {
+        q: '质子（电荷 +e）以速度 v 垂直射入匀强磁场 B，只受洛伦兹力。若磁感应强度 B 增大为原来的 2 倍、其他条件不变，则：',
+        options: [
+          { text: '半径 r 减半，周期 T 也减半', ok: true, fb: '正确！r = mv/(qB) 与 B 成反比，T = 2πm/(qB) 也与 B 成反比：B 加倍时 r 与 T 同时变为原来的一半。' },
+          { text: '半径 r 减半，周期 T 不变', ok: false, fb: '半径 r = mv/(qB) 确实减半，但周期 T = 2πm/(qB) 的分母也含 B，B 加倍时 T 同样减半，并不是不变。' },
+          { text: '半径 r 不变，周期 T 减半', ok: false, fb: '半径 r = mv/(qB) 与 B 成反比，B 加倍时 r 减半；只有改变 v 时周期 T 才保持不变。' }
+        ]
+      }
+    });
+
+    const M = 1.673e-27, Q = 1.602e-19, TIME_SCALE = 2.5e-8, DEG = Math.PI / 180;
+    const canvas = document.getElementById('stageCanvas');
+    const ctx = canvas.getContext('2d');
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const DEFAULT = { v: 2.0, B: 0.80, charge: 1, field: 'in' };
+    const state = Object.assign({}, DEFAULT, { playing: !reduceMotion, speed: 1, phi: 0, trail: [], dirty: true });
+    const els = {
+      v: document.getElementById('in-v'), B: document.getElementById('in-B'),
+      pvV: document.getElementById('pv-v'), pvB: document.getElementById('pv-B'), tip: document.getElementById('paramTip'),
+      playBtn: document.getElementById('playBtn'), speedBtn: document.getElementById('speedBtn'), resetBtn: document.getElementById('resetBtn')
+    };
+    const SPEEDS = [0.5, 1, 2];
+    let speedIdx = 1;
+
+    function fSign() { return state.charge * (state.field === 'in' ? 1 : -1); }
+    function rSI() { return M * state.v * 1e6 / (Q * state.B); }
+    function tSI() { return 2 * Math.PI * M / (Q * state.B); }
+
+    function resetMotion() {
+      state.phi = fSign() > 0 ? -Math.PI / 2 : Math.PI / 2;
+      state.trail = [];
+      state.dirty = true;
+    }
+    function sync() {
+      els.v.value = state.v; els.B.value = state.B;
+      els.pvV.textContent = fmt(state.v, 1) + ' ×10⁶ m/s';
+      els.pvB.textContent = fmt(state.B, 2) + ' T';
+      const r = rSI(), T = tSI();
+      els.tip.textContent = 'r = mv/(qB) = ' + fmt(r * 100, 2) + ' cm · T = ' + fmt(T * 1e9, 1) + ' ns · f = ' + fmt(1 / T / 1e6, 2) + ' MHz';
+      els.playBtn.textContent = state.playing ? '暂停粒子' : '播放粒子';
+      els.playBtn.setAttribute('aria-pressed', String(state.playing));
+      els.speedBtn.textContent = '慢放 ' + state.speed + '×';
+      document.querySelectorAll('[data-charge]').forEach(function (b) { b.classList.toggle('is-active', Number(b.dataset.charge) === state.charge); });
+      document.querySelectorAll('[data-field]').forEach(function (b) { b.classList.toggle('is-active', b.dataset.field === state.field); });
+    }
+
+    function updateRep() {
+      const r = rSI(), T = tSI(), f = 1 / T;
+      const bTxt = state.field === 'in' ? '向纸内（×）' : '向纸外（⊙）';
+      const rot = fSign() > 0 ? '逆时针' : '顺时针';
+      document.getElementById('repPhenomenon').textContent = 'B ' + bTxt + ' · 电荷 ' + (state.charge > 0 ? '+e' : '−e') + ' · 轨迹' + rot + '：F⊥v 指向圆心，粒子做匀速圆周运动。';
+      document.getElementById('repNumeric').textContent = 'v=' + fmt(state.v, 2) + '×10⁶ m/s · B=' + fmt(state.B, 2) + ' T · r=' + fmt(r * 100, 2) + ' cm · T=' + fmt(T * 1e9, 1) + ' ns · f=' + fmt(f / 1e6, 2) + ' MHz';
+      document.getElementById('repFormula').textContent = 'qvB = mv²/r → r = mv/(qB)；T = 2πm/(qB) = 2πr/v';
+      document.getElementById('repVerbal').textContent = 'r 与 v 成正比、与 B 成反比；T 与 v、r 无关，只由比荷 q/m 与 B 决定；洛伦兹力始终不做功，速率 v 保持不变。';
+    }
+
+    function draw() {
+      const fit = LessonShell.fit(canvas);
+      const w = fit.w, h = fit.h, dpr = fit.dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      const plot = { l: 22, r: w - 22, t: 52, b: h - 20 };
+      const cx = w * 0.5, cy = (plot.t + plot.b) / 2;
+      const avail = Math.min((plot.r - plot.l) / 2, (plot.b - plot.t) / 2) * 0.93;
+      const r = rSI();
+      const basePxPerM = avail / 0.05;
+      let pxPerM = basePxPerM;
+      if (r * basePxPerM > avail * 0.95) pxPerM = avail * 0.95 / r;
+      const zoom = basePxPerM / pxPerM;
+      const Rpx = Math.max(4, r * pxPerM);
+
+      // 磁场符号
+      ctx.save();
+      const step = 46;
+      for (let gx = plot.l + 24; gx < plot.r - 10; gx += step) {
+        for (let gy = plot.t + 22; gy < plot.b - 8; gy += step) {
+          const px = gx + ((Math.round((gy - plot.t) / step) % 2) ? step / 2 : 0);
+          if (px > plot.r - 12) continue;
+          ctx.strokeStyle = 'rgba(79,220,247,0.26)'; ctx.fillStyle = 'rgba(79,220,247,0.4)'; ctx.lineWidth = 1.4;
+          if (state.field === 'in') {
+            ctx.beginPath(); ctx.moveTo(px - 4.5, gy - 4.5); ctx.lineTo(px + 4.5, gy + 4.5); ctx.moveTo(px + 4.5, gy - 4.5); ctx.lineTo(px - 4.5, gy + 4.5); ctx.stroke();
+          } else {
+            ctx.beginPath(); ctx.arc(px, gy, 5, 0, Math.PI * 2); ctx.stroke();
+            ctx.beginPath(); ctx.arc(px, gy, 1.7, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+      }
+      ctx.restore();
+
+      // 轨道参考圆
+      ctx.save();
+      ctx.strokeStyle = 'rgba(79,220,247,0.34)'; ctx.lineWidth = 1.4; ctx.setLineDash([5, 5]);
+      ctx.beginPath(); ctx.arc(cx, cy, Rpx, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+
+      // 圆心
+      ctx.save();
+      ctx.fillStyle = 'rgba(240,247,249,0.85)';
+      ctx.beginPath(); ctx.arc(cx, cy, 3.2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = COL.muted; ctx.font = '11px ui-monospace, monospace';
+      ctx.fillText('O', cx + 8, cy - 7);
+      ctx.restore();
+
+      // 运动轨迹尾迹
+      const dir = fSign();
+      const trail = state.trail;
+      if (trail.length > 1) {
+        ctx.save();
+        ctx.lineCap = 'round';
+        for (let i = 1; i < trail.length; i++) {
+          const a1 = trail[i - 1], a2 = trail[i];
+          const alpha = 0.12 + 0.75 * (i / trail.length);
+          ctx.strokeStyle = 'rgba(126,240,178,' + alpha.toFixed(3) + ')';
+          ctx.lineWidth = 2 + 2.5 * (i / trail.length);
+          ctx.beginPath();
+          ctx.moveTo(cx + Rpx * Math.cos(a1), cy - Rpx * Math.sin(a1));
+          ctx.lineTo(cx + Rpx * Math.cos(a2), cy - Rpx * Math.sin(a2));
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      const phi = state.phi;
+      const px = cx + Rpx * Math.cos(phi), py = cy - Rpx * Math.sin(phi);
+
+      // 半径线
+      ctx.save();
+      ctx.strokeStyle = COL.cyan; ctx.lineWidth = 1.7; ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(px, py); ctx.stroke();
+      ctx.restore();
+      ctx.save();
+      ctx.font = '600 12px ui-monospace, monospace';
+      const rLabel = 'r = ' + fmt(r * 100, 2) + ' cm';
+      const mx = (cx + px) / 2, my = (cy + py) / 2;
+      const tw = ctx.measureText(rLabel).width;
+      ctx.fillStyle = 'rgba(14,26,33,0.82)'; ctx.fillRect(mx - tw / 2 - 5, my - 19, tw + 10, 19);
+      ctx.fillStyle = COL.cyan; ctx.fillText(rLabel, mx - tw / 2, my - 5);
+      ctx.restore();
+
+      // 速度矢量（切向）
+      const vLen = 36 + (state.v / 4) * 22;
+      const vdx = -dir * Math.sin(phi), vdy = -dir * Math.cos(phi);
+      LessonShell.arrow2D(ctx, px, py, px + vdx * vLen, py + vdy * vLen, COL.gold, 2.8);
+      // 洛伦兹力（指向圆心）
+      const fLen = 58;
+      const fdx = -Math.cos(phi), fdy = Math.sin(phi);
+      LessonShell.arrow2D(ctx, px, py, px + fdx * fLen, py + fdy * fLen, COL.coral, 3);
+      ctx.save();
+      ctx.font = '600 12px ui-monospace, monospace';
+      ctx.fillStyle = COL.gold; ctx.fillText('v', px + vdx * (vLen + 12) - 4, py + vdy * (vLen + 12) + 4);
+      ctx.fillStyle = COL.coral; ctx.fillText('F', px + fdx * (fLen + 12) - 4, py + fdy * (fLen + 12) + 4);
+      ctx.restore();
+
+      // 粒子
+      ctx.save();
+      ctx.fillStyle = state.charge > 0 ? '#ff9d7a' : '#8da8ff';
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.arc(px, py, 8.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = state.charge > 0 ? COL.coral : COL.blue;
+      ctx.font = '700 11px ui-monospace, monospace';
+      ctx.fillText(state.charge > 0 ? '+e' : '−e', px + 10, py + 20);
+      ctx.restore();
+
+      // 磁场与电荷标签
+      ctx.save();
+      ctx.font = '600 12px ui-monospace, monospace';
+      const bLabel = 'B = ' + fmt(state.B, 2) + ' T  ' + (state.field === 'in' ? '向纸内 ×' : '向纸外 ⊙');
+      const bw = ctx.measureText(bLabel).width;
+      ctx.fillStyle = 'rgba(14,26,33,0.82)'; ctx.fillRect(plot.l + 2, plot.t - 6, bw + 14, 22);
+      ctx.fillStyle = COL.cyan; ctx.fillText(bLabel, plot.l + 9, plot.t + 10);
+      if (zoom < 0.999) {
+        const zLabel = '视野缩小 ×' + fmt(zoom, 2) + '（半径读数不变）';
+        const zw = ctx.measureText(zLabel).width;
+        ctx.fillStyle = 'rgba(14,26,33,0.82)'; ctx.fillRect(plot.r - zw - 16, plot.t - 6, zw + 14, 22);
+        ctx.fillStyle = COL.gold; ctx.fillText(zLabel, plot.r - zw - 9, plot.t + 10);
+      }
+      ctx.restore();
+    }
+
+    function updateAll(resetTrail) {
+      if (resetTrail) { state.trail = []; state.dirty = true; }
+      sync(); updateRep(); state.dirty = true;
+    }
+
+    els.v.addEventListener('input', function () { state.v = Number(els.v.value); shell.recordExplore(); updateAll(true); });
+    els.B.addEventListener('input', function () { state.B = Number(els.B.value); shell.recordExplore(); updateAll(true); });
+    els.playBtn.addEventListener('click', function () { state.playing = !state.playing; sync(); state.dirty = true; });
+    els.speedBtn.addEventListener('click', function () {
+      speedIdx = (speedIdx + 1) % SPEEDS.length; state.speed = SPEEDS[speedIdx]; sync();
+      shell.toast('动画慢放倍率：' + state.speed + '×');
+    });
+    els.resetBtn.addEventListener('click', function () {
+      Object.assign(state, DEFAULT, { playing: !reduceMotion, speed: 1, trail: [], dirty: true });
+      speedIdx = 1; resetMotion(); sync(); updateRep();
+      shell.toast('已恢复标准参数（学习进度保留）');
+    });
+    document.querySelectorAll('[data-charge]').forEach(function (btn) {
+      btn.addEventListener('click', function () { state.charge = Number(btn.dataset.charge); resetMotion(); shell.recordExplore(); updateAll(false); });
+    });
+    document.querySelectorAll('[data-field]').forEach(function (btn) {
+      btn.addEventListener('click', function () { state.field = btn.dataset.field; resetMotion(); shell.recordExplore(); updateAll(false); });
+    });
+    document.querySelectorAll('[data-preset]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const id = btn.dataset.preset;
+        if (id === 'standard') Object.assign(state, { v: 2.0, B: 0.80, charge: 1, field: 'in' });
+        if (id === 'v2') Object.assign(state, { v: 4.0, B: 0.80, charge: 1, field: 'in' });
+        if (id === 'b2') Object.assign(state, { v: 2.0, B: 1.60, charge: 1, field: 'in' });
+        if (id === 'neg') Object.assign(state, { v: 2.0, B: 0.80, charge: -1, field: 'in' });
+        if (id === 'out') Object.assign(state, { v: 2.0, B: 0.80, charge: 1, field: 'out' });
+        resetMotion(); shell.recordExplore(); updateAll(false);
+        shell.toast('已应用预设：' + btn.textContent.trim());
+      });
+    });
+    canvas.addEventListener('keydown', function (e) {
+      if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+      e.preventDefault();
+      if (e.key === 'ArrowUp') state.v = clamp(state.v + 0.1, 1.0, 4.0);
+      if (e.key === 'ArrowDown') state.v = clamp(state.v - 0.1, 1.0, 4.0);
+      if (e.key === 'ArrowRight') state.B = clamp(state.B + 0.05, 0.4, 2.0);
+      if (e.key === 'ArrowLeft') state.B = clamp(state.B - 0.05, 0.4, 2.0);
+      shell.recordExplore(); updateAll(true);
+    });
+    window.addEventListener('resize', function () { state.dirty = true; });
+
+    let lastTime = performance.now();
+    function tick(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      if (state.playing && !document.hidden) {
+        const omega = (Q * state.B / M) * TIME_SCALE * state.speed;
+        state.phi += fSign() * omega * dt;
+        state.trail.push(state.phi);
+        if (state.trail.length > 85) state.trail.shift();
+        state.dirty = true;
+      }
+      if (state.dirty) { draw(); state.dirty = false; }
+      requestAnimationFrame(tick);
+    }
+
+    resetMotion(); sync(); updateRep();
+    requestAnimationFrame(tick);
+  })();
+  </script>
+</body>
+</html>
