@@ -283,7 +283,6 @@ body.projector .chapter-topics { font-size: 15px; color: var(--ink); }
 .chapter-link { color: inherit; text-decoration: none; }
 .chapter-link:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
 .chapter-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-.run-pill { display: inline-block; margin-left: 7px; padding: 2px 5px; border: 1px solid color-mix(in oklch, var(--accent) 45%, transparent); color: var(--accent); font: 700 10px/1.2 var(--font-mono); letter-spacing: 0.04em; vertical-align: 2px; white-space: nowrap; }
 .empty-state { padding: 56px 24px; text-align: center; border: 1px dashed var(--line-strong); background: var(--paper-raised); }
 .empty-state h3 { margin: 0 0 8px; font-family: var(--font-serif); font-size: 24px; }
 .empty-state p { color: var(--ink-muted); margin: 0 0 20px; }
@@ -1059,7 +1058,7 @@ html[data-role="teacher"] .student-only { display: none !important; }
             <h2 id="curriculumTitle">三年课程总目录<br>与交互映射</h2>
           </div>
           <div class="section-head-side">
-            <p>参考人教 A 版数学、人教版物理、人教版化学、人教版生物（2019 新课标教材）章节顺序编制，支持按教材册次或学期节奏查看。章节优先级 <span class="mono">P0</span> 为高可视增益核心难点，<span class="mono">P1</span> 为重要概念，<span class="mono">P2</span> 为拓展情境。标注 <span class="run-pill">可交互</span> 的章节已交付交互课时，<strong>直接点击该课程行</strong>即可进入完整交互动画（先预测、再解锁）；点「设计卡」查看参数、误区与推荐方案。</p>
+            <p>参考人教 A 版数学、人教版物理、人教版化学、人教版生物（2019 新课标教材）章节顺序编制，支持按教材册次或学期节奏查看。章节优先级 <span class="mono">P0</span> 为高可视增益核心难点，<span class="mono">P1</span> 为重要概念，<span class="mono">P2</span> 为拓展情境。已提供交互课时的章节，<strong>直接点击该课程行</strong>即可进入完整交互动画（先预测、再解锁）；点「设计卡」查看参数、误区与推荐方案。</p>
           </div>
         </div>
 
@@ -1658,7 +1657,7 @@ html[data-role="teacher"] .student-only { display: none !important; }
   const subjectColorClass = (s) => s === '数学' ? 'math-color' : s === '物理' ? 'physics-color' : s === '化学' ? 'chem-color' : s === '生物' ? 'bio-color' : 'integrate-color';
   const subjectGlyph = (s) => s === '数学' ? '∑' : s === '物理' ? 'F' : s === '化学' ? 'e⁻' : s === '生物' ? 'β' : '∞';
 
-  // 课程目录中的「可交互」映射：点击对应课程行直接进入完整课时页
+  // 课程目录的课时页映射：点击对应课程行直接进入完整课时页
   const LESSON_PAGES = {
     '数-03-03': { href: 'lessons/MATH-XB1-CONIC-01.html', label: '圆锥曲线的方程' },
     '物-05-01': { href: 'lessons/PHYS-XB2-AMP-01.html', label: '安培力与洛伦兹力' },
@@ -1811,7 +1810,7 @@ html[data-role="teacher"] .student-only { display: none !important; }
         return '<div class="chapter-row' + (page ? ' is-runnable' : '') + '"' +
           (page ? ' data-open-lesson="' + esc(page.href) + '" title="点击进入交互课时：' + esc(page.label) + '"' : '') + '>' +
           '<span class="prio-badge prio-' + c.priority + '">' + c.priority + '</span>' +
-          '<div><div class="chapter-name">' + (page ? '<a class="chapter-link" href="' + esc(page.href) + '">' + esc(c.title) + '</a>' : esc(c.title)) + (page ? '<span class="run-pill">可交互</span>' : '') + '</div><div class="chapter-topics">' + esc(topicsShort) + '</div></div>' +
+          '<div><div class="chapter-name">' + (page ? '<a class="chapter-link" href="' + esc(page.href) + '">' + esc(c.title) + '</a>' : esc(c.title)) + '</div><div class="chapter-topics">' + esc(topicsShort) + '</div></div>' +
           '<span class="viz-badge">' + esc(c.vizLabel) + '</span>' +
           '<button class="btn btn-sm chapter-action" type="button" data-open-chapter="' + esc(b.id + '|' + c.id) + '">设计卡</button>' +
           '</div>';
