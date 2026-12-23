@@ -715,24 +715,10 @@ body.stage-focus { overflow: hidden; }
 @media (max-width: 1120px) { .featured-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 780px) { .featured-grid { grid-template-columns: minmax(0, 1fr); } }
 
-/* 学习首页标题折叠 */
-.home-fold { margin: 0 0 30px; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--line); }
-.home-fold > summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 16px; padding: 14px 0; cursor: pointer; list-style: none; }
-.home-fold > summary::-webkit-details-marker { display: none; }
-.home-fold > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.home-fold .eyebrow { grid-column: 1; margin: 0; }
-.home-fold-title { grid-column: 1; font-family: var(--font-serif); font-weight: 600; font-size: clamp(24px, 3vw, 40px); line-height: 1.15; letter-spacing: -0.02em; color: var(--ink); }
-.home-fold-toggle { grid-column: 2; grid-row: 1 / span 2; display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border: 1px solid var(--line); font: 12px var(--font-mono); color: var(--ink-muted); white-space: nowrap; }
-.home-fold-toggle::after { content: '展开'; }
-.home-fold-toggle::before { content: '▾'; transition: transform 180ms var(--ease); }
-.home-fold[open] .home-fold-toggle::after { content: '收起'; }
-.home-fold[open] .home-fold-toggle::before { transform: rotate(180deg); }
-.home-fold-body { max-width: 78ch; padding: 2px 0 20px; }
-.home-fold-body p { margin: 0; font-size: 16px; color: var(--ink-soft); }
-@media (max-width: 780px) {
-  .home-fold > summary { grid-template-columns: minmax(0, 1fr); }
-  .home-fold-toggle { grid-column: 1; grid-row: auto; justify-self: start; margin-top: 6px; }
-}
+/* 学习首页课时卡片折叠 */
+.dash-cards.is-collapsed > .lesson-card:nth-child(n+9) { display: none; }
+.dash-cards-toggle { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; padding: 4px 0 2px; }
+.dash-cards-toggle .dash-cards-hint { font: 12px var(--font-mono); color: var(--ink-muted); }
 
 /* ===== 双端角色隔离（学生端 / 教师端） ===== */
 html[data-role="student"] .teacher-only,
@@ -942,16 +928,15 @@ html[data-role="teacher"] .student-only { display: none !important; }
     <!-- STUDENT HOME -->
     <section class="section student-only" id="studentHome" aria-labelledby="studentHomeTitle">
       <div class="container">
-        <details class="home-fold" id="studentHomeFold">
-          <summary>
-            <span class="eyebrow">STUDENT STUDIO · 我的学习</span>
-            <span class="home-fold-title" id="studentHomeTitle">今天，从哪一个问题开始？</span>
-            <span class="home-fold-toggle" aria-hidden="true"></span>
-          </summary>
-          <div class="home-fold-body">
+        <div class="section-head">
+          <div class="section-head-main">
+            <div class="eyebrow">STUDENT STUDIO · 我的学习</div>
+            <h2 id="studentHomeTitle">今天，<br>从哪一个问题开始？</h2>
+          </div>
+          <div class="section-head-side">
             <p>所有学习记录只保存在本台设备的浏览器。先提交预测再看演示；完成「预测 · 反例探索 · 迁移自检」三项即记为掌握，并在 1 / 3 / 7 天后提醒你复测。</p>
           </div>
-        </details>
+        </div>
         <div class="dash-grid" id="studentDash"></div>
         <div class="dash-tools">
           <button class="btn btn-sm" type="button" id="studentExportBtn">导出学习记录 JSON</button>
@@ -4738,6 +4723,8 @@ export interface ModelKernel<TParams, TState, TOut> {
   });
 
   // ---------- 学生端学习首页 ----------
+  let lessonListExpanded = false;
+  const LESSON_PREVIEW_COUNT = 8;
   function renderStudentDash() {
     const box = $('#studentDash');
     if (!box) return;
@@ -4762,7 +4749,7 @@ export interface ModelKernel<TParams, TState, TOut> {
       '<a class="btn btn-primary" href="' + last.href + '">' + (started ? '继续学习 →' : '开始学习 →') + '</a>' +
       '</article>';
 
-    html += '<div class="dash-cards">' + LESSONS.map((l) => {
+    html += '<div class="dash-cards' + (lessonListExpanded ? '' : ' is-collapsed') + '" id="studentLessonCards">' + LESSONS.map((l) => {
       const r = recs[l.id];
       const dots = [['预测', r.predicted], ['反例', r.explore], ['自检', r.quiz]].map(([name, ok]) =>
         '<span class="dot' + (ok ? ' ok' : '') + '">' + name + (ok ? ' ✓' : '') + '</span>'
@@ -4776,6 +4763,16 @@ export interface ModelKernel<TParams, TState, TOut> {
         '<a class="btn btn-sm' + (r.masteredAt ? '' : ' btn-primary') + '" href="' + l.href + '">' + (r.masteredAt ? '回看课时' : '打开课时') + ' →</a>' +
         '</article>';
     }).join('') + '</div>';
+
+    const previewCount = Math.min(LESSON_PREVIEW_COUNT, LESSONS.length);
+    html += '<div class="dash-cards-toggle">' +
+      '<button class="btn btn-sm" type="button" id="studentLessonsToggle" aria-expanded="' + (lessonListExpanded ? 'true' : 'false') + '" aria-controls="studentLessonCards">' +
+        (lessonListExpanded ? '收起课时列表 ▴' : '展开全部 ' + LESSONS.length + ' 节课时 ▾') +
+      '</button>' +
+      '<span class="dash-cards-hint" id="studentLessonsHint">' +
+        (lessonListExpanded ? '已展开全部 ' + LESSONS.length + ' 节课时' : '当前显示前 ' + previewCount + ' 节 / 共 ' + LESSONS.length + ' 节') +
+      '</span>' +
+      '</div>';
 
     // 间隔复测提醒
     const mastered = LESSONS.map((l) => {
@@ -4814,6 +4811,19 @@ export interface ModelKernel<TParams, TState, TOut> {
       '<ul class="dash-list dash-mistakes">' + misHTML + '</ul></article>';
 
     box.innerHTML = html;
+
+    const toggleBtn = $('#studentLessonsToggle');
+    if (toggleBtn) toggleBtn.addEventListener('click', () => {
+      lessonListExpanded = !lessonListExpanded;
+      const cards = $('#studentLessonCards');
+      if (cards) cards.classList.toggle('is-collapsed', !lessonListExpanded);
+      toggleBtn.setAttribute('aria-expanded', String(lessonListExpanded));
+      toggleBtn.textContent = lessonListExpanded ? '收起课时列表 ▴' : '展开全部 ' + LESSONS.length + ' 节课时 ▾';
+      const hint = $('#studentLessonsHint');
+      if (hint) hint.textContent = lessonListExpanded
+        ? '已展开全部 ' + LESSONS.length + ' 节课时'
+        : '当前显示前 ' + Math.min(LESSON_PREVIEW_COUNT, LESSONS.length) + ' 节 / 共 ' + LESSONS.length + ' 节';
+    });
   }
 
   function exportStudentJSON() {
