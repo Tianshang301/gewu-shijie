@@ -306,6 +306,40 @@ window.Atlas = (function () {
       if (cache[id] === val) return; cache[id] = val;
       var el = document.getElementById(id); if (el) el.textContent = val;
     }
+    function renderFormula(el, val) {
+      if (!el) return;
+      val = String(val == null || val === '' ? '—' : val);
+      if (el._formulaRaw === val) return;
+      el._formulaRaw = val;
+      var rawFallback = val.replace(/\\([_%#&$])/g, '$1');
+      if (window.katex && typeof window.katex.render === 'function' && val !== '—') {
+        try {
+          var parts = val.split(/([；，])/), segs = [];
+          for (var i = 0; i < parts.length; i += 2) {
+            var seg = (parts[i] || '') + (i + 1 < parts.length ? parts[i + 1] : '');
+            if (seg) segs.push(seg);
+          }
+          if (!segs.length) segs = [val];
+          var frag = document.createDocumentFragment();
+          for (var j = 0; j < segs.length; j++) {
+            var span = document.createElement('span');
+            span.className = 'formula-seg';
+            var tex = segs[j]
+              .replace(/%/g, '\\%')
+              .replace(/~/g, '\\sim ')
+              .replace(/_([=，；、）)])/g, '\\_$1');
+            window.katex.render(tex, span, { throwOnError: true, strict: false, trust: false, displayMode: false });
+            frag.appendChild(span);
+          }
+          el.innerHTML = '';
+          el.appendChild(frag);
+          el.classList.add('is-katex');
+          return;
+        } catch (err) { /* fall back to plain text below */ }
+      }
+      el.classList.remove('is-katex');
+      el.textContent = rawFallback;
+    }
     function draw(now) {
       var tk = task(), eng = engines[tk.engine];
       if (!eng) { setRep('repPhenomenon', '引擎未注册：' + tk.engine); return; }
@@ -318,7 +352,7 @@ window.Atlas = (function () {
       try { out = eng.draw(ctx, { w: w, h: h, compact: w < 600, now: now, t: t }, tk, state, t); }
       catch (e) { out = { phen: '绘制异常：' + (e && e.message), num: '', formula: '', verbal: '' }; }
       out = finish(tk, out || {}, state);
-      setRep('repPhenomenon', out.phen); setRep('repNumeric', out.num); setRep('repFormula', out.formula); setRep('repVerbal', out.verbal);
+      setRep('repPhenomenon', out.phen); setRep('repNumeric', out.num); renderFormula(document.getElementById('repFormula'), out.formula); setRep('repVerbal', out.verbal);
       updateTip();
     }
 

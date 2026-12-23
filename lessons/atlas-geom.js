@@ -51,15 +51,30 @@
     }
     if (mode === 'condition') {
       var rel = s.rel || 0;
-      var cy = h * 0.55, base = Math.min(w, h) * 0.2;
+      var cy = h * 0.55, base = Math.min(w * 0.17, h * 0.28);
       var P = { x: w * 0.5, y: cy, r: base }, Q = { x: w * 0.5, y: cy, r: base };
-      if (rel === 0) { Q.r = base * 1.45; Q.x = w * 0.5; P.x = w * 0.43; P.y = cy - base * 0.15; }
-      else if (rel === 1) { P.r = base * 1.45; Q.r = base; Q.x = w * 0.57; Q.y = cy + base * 0.15; }
-      else if (rel === 2) { P.x = w * 0.42; Q.x = w * 0.58; }
-      else if (rel === 3) { P.x = w * 0.28; Q.x = w * 0.72; }
+      if (rel === 0) {
+        Q.r = base * 1.55; P.r = base * 0.85;
+        var gap0 = Q.r - P.r;
+        P.x = Q.x - gap0 * 0.42; P.y = cy - gap0 * 0.22;
+      } else if (rel === 1) {
+        P.r = base * 1.55; Q.r = base * 0.85;
+        var gap1 = P.r - Q.r;
+        Q.x = P.x + gap1 * 0.42; Q.y = cy + gap1 * 0.22;
+      } else if (rel === 2) {
+        P.x = w * 0.5 - base * 0.52; Q.x = w * 0.5 + base * 0.52;
+      } else if (rel === 3) {
+        P.x = w * 0.5 - base * 1.75; Q.x = w * 0.5 + base * 1.75;
+      }
+      function paintSet(cl, fill, stroke) {
+        ctx.fillStyle = fill; ctx.beginPath(); ctx.arc(cl.x, cl.y, cl.r, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke();
+      }
       ctx.save();
-      ctx.fillStyle = 'rgba(79,220,247,0.14)'; ctx.beginPath(); ctx.arc(P.x, P.y, P.r, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = C.cyan; ctx.lineWidth = 2; ctx.stroke();
-      ctx.fillStyle = 'rgba(232,121,249,0.12)'; ctx.beginPath(); ctx.arc(Q.x, Q.y, Q.r, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = C.magenta; ctx.stroke(); ctx.restore();
+      if (rel === 0) { paintSet(Q, 'rgba(232,121,249,0.12)', C.magenta); paintSet(P, 'rgba(79,220,247,0.16)', C.cyan); }
+      else if (rel === 1) { paintSet(P, 'rgba(79,220,247,0.14)', C.cyan); paintSet(Q, 'rgba(232,121,249,0.16)', C.magenta); }
+      else { paintSet(P, 'rgba(79,220,247,0.14)', C.cyan); paintSet(Q, 'rgba(232,121,249,0.12)', C.magenta); }
+      ctx.restore();
       A.text(ctx, 'P', P.x - P.r * 0.55, P.y - P.r * 0.45, C.cyan, '700 16px ui-monospace, monospace');
       A.text(ctx, 'Q', Q.x + Q.r * 0.35, Q.y - Q.r * 0.45, C.magenta, '700 16px ui-monospace, monospace');
       var pq = rel === 0, qp = rel === 1, names = ['P ⊂ Q（p ⇒ q）', 'Q ⊂ P（q ⇒ p）', 'P、Q 相交（互不充分）', 'P、Q 相离（互不充分）'];

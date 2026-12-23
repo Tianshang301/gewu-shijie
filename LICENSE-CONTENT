@@ -1,0 +1,29 @@
+# 内容许可 / Content License — CC BY 4.0
+
+除下列明确列出的“原创程序代码”外，本项目中由项目作者 **Tianshang301** 创作的教研文案与自绘图示，均采用 **知识共享 署名 4.0 国际许可协议（Creative Commons Attribution 4.0 International，CC BY 4.0）** 授权。
+
+- 许可协议全文：https://creativecommons.org/licenses/by/4.0/legalcode
+- 中文摘要（非正式文本）：https://creativecommons.org/licenses/by/4.0/deed.zh-hans
+
+## 适用范围
+
+| 内容类型 | 适用部分 | 许可证 |
+| --- | --- | --- |
+| 原创程序代码 | 自研 JS 引擎逻辑（`lessons/lesson-shell.js`、`lessons/atlas-*.js` 的代码逻辑）、CSS 样式、HTML 交互脚本、构建与验收工具代码 | MITNC-1.0（见根目录 [LICENSE](LICENSE)，SPDX: `LicenseRef-MITNC-1.0`） |
+| 原创教研文案 | 课时中的引导问题、规律总结、误区话术、自检题干与解析、`README.md` / `docs/` 中的教学说明、数据文件中的文案字符串 | CC BY 4.0（本文件） |
+| 自绘图示 | 作者原创插图、海报与封面（不含代码绘制的功能性坐标图本身所依赖的第三方库代码） | CC BY 4.0（本文件） |
+| 第三方组件 | KaTeX 等上游组件及其字体文件 | 保留原有许可（MIT），详见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) |
+
+## 范围与传递说明
+
+- MITNC-1.0 中的授权对象在本仓库中被明确限定为上述“原创程序代码”部分；教研文案与自绘插图部分由著作权人单独按 CC BY 4.0 授权，不受 MITNC-1.0 第 1、2 节条款约束。
+- 第三方代码（如 `lessons/vendor/katex/` 内的 KaTeX）仍按其原许可证（MIT）授权，详见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)；不随 MITNC-1.0 或 CC BY 4.0 再许可。
+- 课标 / 教材原文、第三方试题等第三方权利材料（如有）不在上述许可范围内；本仓库不收录教材原图或整页原文。
+
+## 署名方式（CC BY 4.0）
+
+转载、改编或再分发教研文案与自绘图示时，请保留合理署名，例如：
+
+> 内容来自「格物视界」（作者：Tianshang301，来源：https://github.com/Tianshang301/gewu-shijie），按 CC BY 4.0 许可使用；如有修改请注明。
+
+你可以以任何合理方式使用这些内容，包括复制、改编、教学使用与再分发，但须署名、注明是否修改，且不得施加法律条款或技术措施限制他人行使本许可授予的权利。
