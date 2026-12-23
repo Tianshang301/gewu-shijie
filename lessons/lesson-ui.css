@@ -139,7 +139,8 @@ img, canvas { display: block; max-width: 100%; }
   background-image: linear-gradient(oklch(0.23 0.02 215) 1px, transparent 1px), linear-gradient(90deg, oklch(0.23 0.02 215) 1px, transparent 1px);
   background-size: 28px 28px;
 }
-.stage-wrap canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; outline: none; }
+.stage-wrap canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; outline: none; }
+.stage-wrap canvas.drag-canvas { touch-action: none; }
 .stage-legend {
   position: absolute; top: 10px; left: 12px; z-index: 3; pointer-events: none;
   display: flex; flex-wrap: wrap; gap: 6px; max-width: calc(100% - 24px);
@@ -207,7 +208,7 @@ img, canvas { display: block; max-width: 100%; }
 .param-row:last-child { margin-bottom: 0; }
 .param-label { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; margin-bottom: 3px; color: var(--stage-text); }
 .param-value { font: 13px var(--font-mono); color: var(--cyan); white-space: nowrap; font-variant-numeric: tabular-nums; }
-input[type="range"] { width: 100%; min-height: 32px; accent-color: var(--cyan); cursor: pointer; background: transparent; }
+input[type="range"] { width: 100%; min-height: 32px; margin: 4px 0; padding: 0 2px; box-sizing: border-box; accent-color: var(--cyan); cursor: pointer; background: transparent; touch-action: pan-y; }
 select {
   width: 100%; min-height: 44px; background: var(--stage); color: var(--stage-text);
   border: 1px solid var(--stage-line); padding: 8px 10px; border-radius: 2px;
@@ -265,7 +266,7 @@ select {
 
 @media (max-width: 1120px) {
   .lesson-grid { grid-template-columns: minmax(0, 1fr); }
-  .inspector { border-left: 0; border-top: 1px solid var(--stage-line); max-height: none; }
+  .inspector { border-left: 0; border-top: 1px solid var(--stage-line); max-height: none; overflow-y: visible; }
   .lesson-hero { grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
 }
 @media (max-width: 780px) {
@@ -278,6 +279,7 @@ select {
   .phase-tab { min-height: 44px; padding: 6px 9px; }
   .tool-btn { min-height: 44px; }
   .stage-wrap { height: 390px; }
+  input[type="range"] { min-height: 40px; }
   .coach-bar { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 12px 14px; }
   .stage-head { padding: 8px 12px; }
   .stage-pill { display: none; }
