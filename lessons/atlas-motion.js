@@ -152,14 +152,18 @@
       A.text(ctx, '相等时间扫过相等面积：近日点快、远日点慢', 16, h - 26, C.muted, '11px ui-sans-serif, system-ui, sans-serif'); A.pill(ctx, '开普勒第二定律', 12, 10, C.gold);
       return { phen: '行星沿椭圆轨道绕恒星运行，恒星在其中一个焦点上；相等时间内扫过的面积相等', num: '离心率 e=' + fmt(e, 2) + '，近日点 a(1−e)=' + fmt(1 - e, 3) + '，远日点 a(1+e)=' + fmt(1 + e, 3) + '；近日点速度/远日点速度=(1+e)/(1−e)=' + fmt((1 + e) / (1 - e), 2) + '；开普勒第三定律 a³/T²=k（由中心天体质量决定）' };
     }
-    var r = s.r != null ? s.r : 4.2, GM = 3.986e14, rM = r * 1e7, v = Math.sqrt(GM / rM), T = 2 * Math.PI * rM / v, om = Math.sqrt(GM / Math.pow(rM, 3)), R3 = Math.min(w, h) * 0.34, px = w / 2, py = h / 2 + 6, rad = R3 * (r / 6.4);
+    var r = s.r != null ? s.r : 4.2, GM = 3.986e14, rM = r * 1e7, v = Math.sqrt(GM / rM), T = 2 * Math.PI * rM / v, om = Math.sqrt(GM / Math.pow(rM, 3)), Rmax = Math.min(w, h) * 0.36, px = w / 2, py = h / 2 + 6;
+    var rad = 26 + (Rmax - 26) * Math.log(clamp(r, 0.6, 42) / 0.6) / Math.log(42 / 0.6);
+    var rTxt = r >= 10 ? fmt(r / 10, 2) + '×10⁸ m' : fmt(r, 2) + '×10⁷ m';
+    var tLabel = T >= 48 * 3600 ? fmt(T / 86400, 2) + ' 天' : fmt(T / 3600, 2) + ' h';
+    var tNum = T >= 48 * 3600 ? fmt(T / 86400, 2) + ' 天（' + fmt(T / 3600, 1) + ' h）' : fmt(T / 3600, 2) + ' h';
     A.circle(ctx, px, py, 26, C.cyan, 'rgba(79,220,247,0.15)', 2); A.text(ctx, '地球', px, py + 4, C.cyan, '11px ui-sans-serif, system-ui, sans-serif', 'center');
     A.circle(ctx, px, py, rad, 'rgba(200,225,235,0.5)', null, 1.3);
     var ph2 = t * 0.8, sx = px + rad * Math.cos(ph2), sy = py + rad * Math.sin(ph2);
     A.line(ctx, px, py, sx, sy, 'rgba(255,209,102,0.55)', 1.5, [4, 3]); A.dot(ctx, sx, sy, 5.5, C.gold); arrow(ctx, sx, sy, sx - Math.sin(ph2) * 40, sy + Math.cos(ph2) * 40, C.cyan, 2.2);
-    A.pill(ctx, 'r=' + fmt(r, 2) + '×10⁷ m 圆轨道', 12, 10, C.gold);
-    labels(ctx, 16, h - 66, ['v=√(GM/r)=' + fmt(v / 1000, 2) + ' km/s；T=' + fmt(T / 3600, 2) + ' h；ω=' + fmt(om, 5) + ' rad/s', '轨道越高：v 越小、T 越大；GM=gR²（黄金代换）', '变轨：加速→离心到高轨道；减速→向心到低轨道'], C.muted, 16);
-    return { phen: '万有引力提供卫星做匀速圆周运动的向心力，轨道半径越大，线速度越小、周期越长', num: '轨道半径 r=' + fmt(r, 2) + '×10⁷ m；v=√(GM/r)=' + fmt(v / 1000, 2) + ' km/s，T=' + fmt(T / 3600, 2) + ' h；第一宇宙速度 v₁≈7.9 km/s；同步卫星周期 24 h、轨道半径约 4.2×10⁷ m' };
+    A.pill(ctx, 'r=' + rTxt + ' 圆轨道', 12, 10, C.gold);
+    labels(ctx, 16, h - 66, ['v=√(GM/r)=' + fmt(v / 1000, 2) + ' km/s；T=' + tLabel + '；ω=' + fmt(om, 5) + ' rad/s', '轨道越高：v 越小、T 越大；GM=gR²（黄金代换）', '变轨：加速→离心到高轨道；减速→向心到低轨道'], C.muted, 16);
+    return { phen: '万有引力提供卫星做匀速圆周运动的向心力，轨道半径越大，线速度越小、周期越长', num: '轨道半径 r=' + rTxt + '；v=√(GM/r)=' + fmt(v / 1000, 2) + ' km/s，T=' + tNum + '；第一宇宙速度 v₁≈7.9 km/s；同步卫星周期 24 h、轨道半径约 4.2×10⁷ m' };
   }
 
   // ===== 斜面 / 连接体 / 电梯 =====

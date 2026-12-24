@@ -34,6 +34,15 @@
     for (var j = 0; j < 6; j++) { var hx = bc[j][0] / 1.4 * 2.48, hy = bc[j][1] / 1.4 * 2.48; ba.push(['H', hx, hy, 0]); }
     var bb = []; for (var k = 0; k < 6; k++) { var k2 = (k + 1) % 6; bb.push([k, k2, k % 2 === 0 ? 2 : 1]); bb.push([k, 6 + k, 1]); }
     MOL.C6H6 = mol(ba, bb);
+    var pc = ringC(1.4, 6), pa = [], pb = [];
+    for (var pi = 0; pi < 6; pi++) pa.push(['C', pc[pi][0], pc[pi][1], 0]);
+    for (var pj = 1; pj < 6; pj++) pa.push(['H', pc[pj][0] / 1.4 * 2.48, pc[pj][1] / 1.4 * 2.48, 0]);
+    pa.push(['O', 2.76, 0, 0]);
+    pa.push(['H', 3.52, 0.68, 0]);
+    for (var pk = 0; pk < 6; pk++) { var pk2 = (pk + 1) % 6; pb.push([pk, pk2, pk % 2 === 0 ? 2 : 1]); }
+    for (var ph = 1; ph < 6; ph++) pb.push([ph, 5 + ph, 1]);
+    pb.push([0, 11, 1], [11, 12, 1]);
+    MOL.C6H5OH = mol(pa, pb);
     MOL.NH3 = mol([['N', 0, 0, 0.18], ['H', 0.94, 0, -0.28], ['H', -0.47, 0.81, -0.28], ['H', -0.47, -0.81, -0.28]], [[0, 1, 1], [0, 2, 1], [0, 3, 1]]);
     MOL.H2O = mol([['O', 0, 0, 0], ['H', 0.76, 0.59, 0], ['H', 0.76, -0.59, 0]], [[0, 1, 1], [0, 2, 1]]);
     MOL.CO2 = mol([['O', -1.16, 0, 0], ['C', 0, 0, 0], ['O', 1.16, 0, 0]], [[1, 0, 2], [1, 2, 2]]);

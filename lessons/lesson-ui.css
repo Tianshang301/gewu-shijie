@@ -196,7 +196,7 @@ img, canvas { display: block; max-width: 100%; }
 .rep-value.mono { font-family: var(--font-mono); font-size: 12px; word-break: break-word; }
 .rep-value.formula { font-family: var(--font-serif); font-size: 14px; max-width: 100%; white-space: normal; }
 .rep-value.formula.is-katex { font-family: inherit; padding-bottom: 2px; }
-.rep-value.formula .formula-seg { display: inline-block; margin-right: 0.14em; vertical-align: middle; max-width: 100%; }
+.rep-value.formula .formula-seg { display: inline-block; margin-right: 0.14em; vertical-align: middle; max-width: 100%; overflow-x: auto; overflow-y: hidden; }
 .rep-value.formula .formula-seg:last-child { margin-right: 0; }
 .rep-value.formula .katex { font-size: 1.02em; white-space: nowrap; }
 .rep-value.formula .katex-display { margin: 0; }

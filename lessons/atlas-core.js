@@ -306,19 +306,48 @@ window.Atlas = (function () {
       if (cache[id] === val) return; cache[id] = val;
       var el = document.getElementById(id); if (el) el.textContent = val;
     }
+    function splitFormula(val) {
+      var out = [], cur = '', depth = 0, cjk = 0;
+      var breaks = '；，、：:/+→⇌=⇒≥≤≠≈∝<>';
+      function push() { if (cur) { out.push(cur); cur = ''; } cjk = 0; }
+      for (var i = 0; i < val.length; i++) {
+        var ch = val.charAt(i);
+        if (ch === '{') depth++;
+        else if (ch === '}' && depth > 0) depth--;
+        cur += ch;
+        if (depth === 0 && breaks.indexOf(ch) >= 0 && i + 1 < val.length) { push(); continue; }
+        if (/[\u4e00-\u9fff]/.test(ch)) {
+          cjk++;
+          if (cjk >= 6 && depth === 0 && i + 1 < val.length) push();
+        }
+      }
+      push();
+      return out;
+    }
+    function fitFormulaSegs(el) {
+      var avail = el.clientWidth;
+      if (!avail) return;
+      var segs = el.querySelectorAll('.formula-seg');
+      for (var i = 0; i < segs.length; i++) {
+        var sp = segs[i];
+        sp.style.fontSize = '';
+        var w = sp.scrollWidth;
+        if (w > avail + 1) {
+          var base = parseFloat(window.getComputedStyle(sp).fontSize) || 14;
+          var size = Math.max(8.5, base * avail / w);
+          sp.style.fontSize = size.toFixed(2) + 'px';
+        }
+      }
+    }
     function renderFormula(el, val) {
       if (!el) return;
       val = String(val == null || val === '' ? '—' : val);
-      if (el._formulaRaw === val) return;
-      el._formulaRaw = val;
+      if (el._formulaRaw === val && el._formulaWidth === el.clientWidth) return;
+      el._formulaRaw = val; el._formulaWidth = el.clientWidth;
       var rawFallback = val.replace(/\\([_%#&$])/g, '$1');
       if (window.katex && typeof window.katex.render === 'function' && val !== '—') {
         try {
-          var parts = val.split(/([；，])/), segs = [];
-          for (var i = 0; i < parts.length; i += 2) {
-            var seg = (parts[i] || '') + (i + 1 < parts.length ? parts[i + 1] : '');
-            if (seg) segs.push(seg);
-          }
+          var segs = splitFormula(val);
           if (!segs.length) segs = [val];
           var frag = document.createDocumentFragment();
           for (var j = 0; j < segs.length; j++) {
@@ -334,6 +363,7 @@ window.Atlas = (function () {
           el.innerHTML = '';
           el.appendChild(frag);
           el.classList.add('is-katex');
+          fitFormulaSegs(el);
           return;
         } catch (err) { /* fall back to plain text below */ }
       }
