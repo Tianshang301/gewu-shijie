@@ -90,8 +90,9 @@
     if (g) A.plotFn(ctx, m, g, s, task.gColor || C.mint, 2, task.gDash || [6, 4]);
     if (task.discrete) {
       var nmin = Math.round(xmin), nmax = Math.round(xmax), summ = 0;
+      var curN = task.sum ? clamp(Math.round(s[task.termKey] || nmax), nmin, nmax) : nmax;
       for (var n = nmin; n <= nmax; n++) {
-        var v = f(n, s); if (!isFinite(v)) continue; summ += v;
+        var v = f(n, s); if (!isFinite(v)) continue; if (n <= curN) summ += v;
         var col = (task.termKey && n === Math.round(s[task.termKey])) ? C.gold : (task.sum && v > 0 ? C.cyan : C.cyan);
         A.line(ctx, m.X(n), m.Y(0), m.X(n), m.Y(clamp(v, ymin, ymax)), 'rgba(79,220,247,0.45)', 1.2);
         A.circle(ctx, m.X(n), m.Y(clamp(v, ymin, ymax)), (task.termKey && n === Math.round(s[task.termKey])) ? 5.5 : 3.6, col, col, 1.4);
@@ -160,7 +161,7 @@
     if (task.tangent && s.x0 != null) {
       var yv2 = f(s.x0, s), kv = df(f, s.x0, s);
       num = 'x₀=' + A.fmt(s.x0, 2) + '，f(x₀)=' + A.fmt(yv2, 3) + '，f′≈' + A.fmt(kv, 3);
-      if (s.h != null) num += '，割线斜率=' + A.fmt((f(s.x0 + s.h, s) - yv2) / s.h, 3);
+      if (s.h != null && Math.abs(s.h) > 1e-6) num += '，割线斜率=' + A.fmt((f(s.x0 + s.h, s) - yv2) / s.h, 3);
       phen = '割线随 h→0 贴向切线，切线斜率即瞬时变化率。';
     } else if (task.discrete) {
       num = '当前项 aₙ = ' + A.fmt(f(Math.round(s[task.termKey] || 1), s), 2) + (task.sum ? '；累计和 ≈ ' + A.fmt(summ, 2) : '');

@@ -288,9 +288,21 @@
   // ===== 复数 =====
   function drawComplex(ctx, env, task, s) {
     var w = env.w, h = env.h, a = s.a != null ? s.a : 2, b = s.b != null ? s.b : 1, c = s.c != null ? s.c : 1, d = s.d != null ? s.d : 1.5, op = s.op || 0;
-    var lim = 5, m = fitBox(env, -lim, lim, -lim, lim, 40);
+    var power = task.mode === 'power';
+    var N = power ? clamp(Math.round(s.n != null ? s.n : 2), 1, 5) : 0;
+    var lim = 5, seq = [], prod = { re: a, im: b };
+    if (power) {
+      var maxAbs = Math.max(Math.abs(a), Math.abs(b), Math.abs(c), Math.abs(d), 1);
+      for (var k = 1; k <= N; k++) {
+        var nr = prod.re * c - prod.im * d, ni = prod.re * d + prod.im * c;
+        prod = { re: nr, im: ni }; seq.push(prod);
+        maxAbs = Math.max(maxAbs, Math.abs(nr), Math.abs(ni));
+      }
+      lim = Math.max(2.5, Math.ceil(maxAbs * 1.12));
+    }
+    var m = fitBox(env, -lim, lim, -lim, lim, 40);
     A.drawAxes(ctx, m, { gx: 1, gy: 1, labels: true });
-    A.circle(ctx, m.X(0), m.Y(0), m.X(1) - m.X(0), 'rgba(155,178,189,0.45)', null, 1.2);
+    if (lim <= 6) A.circle(ctx, m.X(0), m.Y(0), m.X(1) - m.X(0), 'rgba(155,178,189,0.45)', null, 1.2);
     A.text(ctx, 'Re', m.X(lim) - 8, m.Y(0) - 8, C.muted, '11px ui-monospace, monospace'); A.text(ctx, 'Im', m.X(0) + 8, m.Y(lim) + 14, C.muted, '11px ui-monospace, monospace');
     function vec(x1, y1, x2, y2, col, lw, dash) { A.arrow(ctx, m.X(x1), m.Y(y1), m.X(x2), m.Y(y2), col, lw || 2.5, dash); }
     vec(0, 0, a, b, C.cyan, 2.7); A.dot(ctx, m.X(a), m.Y(b), 4, C.cyan); A.text(ctx, 'z', m.X(a) + 8, m.Y(b) - 8, C.cyan, '700 13px ui-monospace, monospace');
@@ -306,15 +318,27 @@
       A.line(ctx, m.X(c), m.Y(d), m.X(a + c), m.Y(b + d), 'rgba(255,209,102,0.5)', 1.3, [5, 4]);
       A.text(ctx, 'z+w', m.X(a + c) + 8, m.Y(b + d) - 8, C.gold, '700 12px ui-monospace, monospace');
       extra = 'z+w = (' + fmt(a + c, 2) + ') + (' + fmt(b + d, 2) + ')i，对应向量加法';
+    } else if (power) {
+      var SUP = ['', '', '²', '³', '⁴', '⁵'], aw = Math.atan2(d, c);
+      for (var q = 0; q < seq.length; q++) {
+        var P = seq[q], last = q === seq.length - 1;
+        var col = last ? C.gold : 'rgba(255,209,102,0.62)';
+        var prev = q === 0 ? { re: a, im: b } : seq[q - 1];
+        A.line(ctx, m.X(prev.re), m.Y(prev.im), m.X(P.re), m.Y(P.im), 'rgba(255,209,102,0.5)', 1.4, [5, 4]);
+        vec(0, 0, P.re, P.im, col, last ? 2.8 : 1.8);
+        A.dot(ctx, m.X(P.re), m.Y(P.im), last ? 5 : 3.2, col);
+        A.text(ctx, 'z·w' + SUP[q + 1], clamp(m.X(P.re) + 8, 8, w - 76), clamp(m.Y(P.im) - 8, 20, h - 12), col, (last ? '700 12px ' : '11px ') + 'ui-monospace, monospace');
+      }
+      var lastP = seq[seq.length - 1];
+      extra = 'w=' + fmt(c, 2) + (d >= 0 ? '+' : '−') + fmt(Math.abs(d), 2) + 'i；|w|=' + fmt(r2, 3) + '，arg w=' + fmt(aw * 180 / Math.PI, 1) + '°；连乘 ' + N + ' 次：模 |w|^' + N + '=' + fmt(Math.pow(r2, N), 3) + '，辐角 ' + fmt(aw * N * 180 / Math.PI, 1) + '°；z·w^' + N + '=' + fmt(lastP.re, 3) + (lastP.im >= 0 ? '+' : '−') + fmt(Math.abs(lastP.im), 3) + 'i';
     } else {
       var pr = a * c - b * d, pi = a * d + b * c, rp = Math.hypot(pr, pi), thp = Math.atan2(pi, pr);
-      var limScale = Math.max(1, (rp + 1) / lim);
       vec(0, 0, pr, pi, C.gold, 2.7); A.dot(ctx, m.X(pr), m.Y(pi), 4.5, C.gold);
       A.text(ctx, 'z·w', m.X(pr) + 8, m.Y(pi) - 8, C.gold, '700 12px ui-monospace, monospace');
       A.text(ctx, '模相乘、角相加：' + fmt(r1, 2) + '×' + fmt(r2, 2) + '=' + fmt(rp, 2), w / 2, 18, C.gold, '12px ui-monospace, monospace', 'center');
-      extra = 'z·w = ' + fmt(pr, 3) + ' + ' + fmt(pi, 3) + 'i；|z·w|=' + fmt(rp, 3) + '，arg=' + fmt(thp * 180 / Math.PI, 1) + '°=' + fmt(th1 * 180 / Math.PI, 1) + '°+' + fmt(Math.atan2(d, c) * 180 / Math.PI, 1) + '°';
+      extra = 'z·w = ' + fmt(pr, 3) + (pi >= 0 ? '+' : '−') + fmt(Math.abs(pi), 3) + 'i；|z·w|=' + fmt(rp, 3) + '，arg=' + fmt(thp * 180 / Math.PI, 1) + '°=' + fmt(th1 * 180 / Math.PI, 1) + '°+' + fmt(Math.atan2(d, c) * 180 / Math.PI, 1) + '°';
     }
-    return { phen: '复平面上的点与向量一一对应；模是到原点距离，辐角是旋转角', num: 'z=' + fmt(a, 2) + (b >= 0 ? '+' : '') + fmt(b, 2) + 'i；' + extra };
+    return { phen: power ? '复数连乘就是复平面上的连续伸缩旋转：每乘一次 w，模乘 |w|、辐角加 arg w' : '复平面上的点与向量一一对应；模是到原点距离，辐角是旋转角', num: 'z=' + fmt(a, 2) + (b >= 0 ? '+' : '−') + fmt(Math.abs(b), 2) + 'i；' + extra };
   }
 
   // ===== 直线与圆 =====
@@ -397,12 +421,17 @@
       ctx.save(); ctx.strokeStyle = C.cyan; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.ellipse(m.X(0), m.Y(0), a0 * (m.X(1) - m.X(0)), b0 * (m.Y(0) - m.Y(1)), 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
       var Aq = 1 / (a0 * a0) + kq * kq / (b0 * b0), Bq = 2 * kq * mq / (b0 * b0), Cq = mq * mq / (b0 * b0) - 1, D = Bq * Bq - 4 * Aq * Cq;
       A.line(ctx, m.X(-lim), m.Y(-lim * kq + mq), m.X(lim), m.Y(lim * kq + mq), 'rgba(255,209,102,0.7)', 1.8);
-      var info = 'Δ=' + fmt(D, 3) + ' → ' + (D > 0 ? '相交于两点' : D === 0 ? '相切' : '相离');
+      var isTan = Math.abs(D) <= 1e-7;
+      var info = 'Δ=' + fmt(isTan ? 0 : D, 3) + ' → ' + (D > 1e-7 ? '相交于两点' : isTan ? '相切（Δ≈0）' : '相离');
       if (D > 1e-7) {
         var sq = Math.sqrt(D), x1 = (-Bq - sq) / (2 * Aq), x2 = (-Bq + sq) / (2 * Aq), y1 = kq * x1 + mq, y2 = kq * x2 + mq;
-        var chord = Math.hypot(x2 - x1, y2 - y1) * Math.sqrt(1 + kq * kq), mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+        var chord = Math.abs(x2 - x1) * Math.sqrt(1 + kq * kq), mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
         A.line(ctx, m.X(x1), m.Y(y1), m.X(x2), m.Y(y2), C.gold, 5); labelP(ctx, m, x1, y1, 'A'); labelP(ctx, m, x2, y2, 'B'); A.dot(ctx, m.X(mx), m.Y(my), 4, C.coral);
         info += '；弦长=' + fmt(chord, 3) + '，中点 M(' + fmt(mx, 3) + ', ' + fmt(my, 3) + ')';
+      } else if (isTan) {
+        var xt = -Bq / (2 * Aq), yt = kq * xt + mq;
+        A.dot(ctx, m.X(xt), m.Y(yt), 5, C.gold); labelP(ctx, m, xt, yt, 'T');
+        info += '；切点 T(' + fmt(xt, 3) + ', ' + fmt(yt, 3) + ')，弦长=0';
       }
       return { phen: '直线 y=kx+m 与椭圆联立，判别式决定公共点个数，弦中点随参数移动', num: info };
     }

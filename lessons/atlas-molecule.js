@@ -266,7 +266,8 @@
       ctx.save(); ctx.beginPath(); ptsS.forEach(function (p, i) { var x = secCam.X(p), y = secCam.Y(p); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); }); ctx.closePath();
       ctx.fillStyle = 'rgba(255,209,102,0.26)'; ctx.fill(); ctx.strokeStyle = C.gold; ctx.lineWidth = 2.4; ctx.stroke(); ctx.restore();
       ptsS.forEach(function (p) { A.dot(ctx, secCam.X(p), secCam.Y(p), 4, C.gold); });
-      A.pill(ctx, '截面为 ' + section.length + ' 边形', 14, 12, C.gold);
+      var nSec = section.length, kindSec = nSec === 3 ? '三角形' : nSec === 4 ? '四边形' : nSec === 5 ? '五边形' : nSec === 6 ? '六边形' : nSec + ' 边形';
+      A.pill(ctx, '截面：' + kindSec, 14, 12, C.gold);
     } else {
       A.pill(ctx, (task.label || shape) + ' · 三维线框', 14, 12, C.gold);
     }

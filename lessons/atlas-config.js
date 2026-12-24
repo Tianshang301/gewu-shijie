@@ -347,7 +347,7 @@ Object.assign(window.ATLAS, {
         name: '基底分解与共线反例', leaves: [2], engine: 'geom.vector', title: '平面向量基本定理：w=αu+βv 的系数',
         init: { op: 2 },
         sliders: [['ux', '基底 u 的 x 分量', -3, 3, 0.25, 2], ['uy', '基底 u 的 y 分量', -3, 3, 0.25, 1], ['vx', '基底 v 的 x 分量', -3, 3, 0.25, 1], ['vy', '基底 v 的 y 分量', -3, 3, 0.25, 3], ['wx', '目标 w 的 x 分量', -4, 4, 0.25, 2], ['wy', '目标 w 的 y 分量', -4, 4, 0.25, -1]],
-        presets: [['不共线：唯一分解', { ux: 2, uy: 1, vx: 1, vy: 3, wx: 2, wy: -1 }, 'u、v 不共线，平面内任意向量 w 都唯一表示成 αu+βv。'], ['正交基底', { ux: 2, uy: 0, vx: 0, vy: 2, wx: 3, wy: 1 }, '基底互相垂直时，α、β 就是坐标分量除以基向量长度。'], ['基底接近共线', { ux: 2, uy: 1, vx: 2.25, vy: 1.125, wx: 2, wy: -1 }, 'v 与 u 接近共线，分解系数 α、β 会变得很大，数值不稳定。'], ['基底共线：分解失效', { ux: 1, uy: 1, vx: 2, vy: 2, wx: 1, wy: -1 }, 'u、v 共线，det(u,v)=0，不能张成整个平面，w 不在同一直线上时无法分解。']],
+        presets: [['不共线：唯一分解', { ux: 2, uy: 1, vx: 1, vy: 3, wx: 2, wy: -1 }, 'u、v 不共线，平面内任意向量 w 都唯一表示成 αu+βv。'], ['正交基底', { ux: 2, uy: 0, vx: 0, vy: 2, wx: 3, wy: 1 }, '基底互相垂直时，α、β 就是坐标分量除以基向量长度。'], ['基底接近共线', { ux: 2, uy: 1, vx: 2.25, vy: 1, wx: 2, wy: -1 }, 'v=(2.25,1) 与 u=(2,1) 夹角约 2.4°，det=−0.25≠0：仍可唯一分解，但 α=−17、β=16 系数很大，数值不稳定。'], ['基底共线：分解失效', { ux: 1, uy: 1, vx: 2, vy: 2, wx: 1, wy: -1 }, 'u、v 共线，det(u,v)=0，不能张成整个平面，w 不在同一直线上时无法分解。']],
         tip: '点阵是基底能表示的格点；当 u、v 共线时 det=0，分解按钮不再给出唯一系数。',
         formula: 'w=αu+βv；α=(wx·vy−wy·vx)/(ux·vy−uy·vx)，β=(ux·wy−uy·wx)/(ux·vy−uy·vx)',
         verbal: '基底必须不共线；共线时只能表示同一直线上的向量。',
@@ -407,20 +407,20 @@ Object.assign(window.ATLAS, {
       {
         name: '复数乘法的旋转与伸缩', leaves: [1, 2], engine: 'geom.complex', title: 'z·w：模相乘、辐角相加',
         init: { op: 2 }, sliders: [['a', 'z 的实部', -3, 3, 0.25, 2], ['b', 'z 的虚部', -3, 3, 0.25, 1], ['c', 'w 的实部', -2, 2, 0.25, 0.5], ['d', 'w 的虚部', -2, 2, 0.25, 1.5]],
-        presets: [['乘以 i：旋转 90°', { a: 2, b: 1, c: 0, d: 1 }, '(2+i)·i=−1+2i，模不变、逆时针旋转 90°（辐角加 π/2）。'], ['实数倍：只伸缩', { a: 2, b: 1, c: 2, d: 0 }, '乘以正实数 2：模变 2 倍、方向不变。'], ['i 的平方：转 180°', { a: 2, b: 1, c: 0, d: 1 }, '再乘一次 i 会到 −z；用 z·w 预设观察一般旋转。'], ['一般旋转伸缩', { a: 1.5, b: 1, c: 1, d: 0.75 }, 'z·w 的模=|z||w|，辐角=arg z+arg w。']],
+        presets: [['乘以 i：旋转 90°', { a: 2, b: 1, c: 0, d: 1 }, '(2+i)·i=−1+2i，模不变、逆时针旋转 90°（辐角加 π/2）。'], ['实数倍：只伸缩', { a: 2, b: 1, c: 2, d: 0 }, '乘以正实数 2：模变 2 倍、方向不变。'], ['乘以 −1（i²）：转 180°', { a: 2, b: 1, c: -1, d: 0 }, 'i²=−1：z 乘以 −1 得 −z，模不变、辐角加 π（旋转 180°）。'], ['一般旋转伸缩', { a: 1.5, b: 1, c: 1, d: 0.75 }, 'z·w 的模=|z||w|，辐角=arg z+arg w。']],
         tip: '金色向量 z·w 是 z 经过“伸缩 |w| 倍、逆时针转 arg w”后的结果。',
         formula: '|zw|=|z||w|；arg(zw)=arg z+arg w；z·z̄=|z|²',
         verbal: '复数乘法就是复平面上的旋转伸缩：模相乘、角相加。',
         legend: '<span class="legend-pill"><i class="legend-line" style="background:#4fdcf7"></i>z</span><span class="legend-pill"><i class="legend-line" style="background:#e879f9"></i>w</span><span class="legend-pill"><i class="legend-line" style="background:#ffd166"></i>z·w</span>'
       },
       {
-        name: '三角形式与乘方', leaves: [2], engine: 'geom.complex', title: 'z=r(cosθ+i sinθ)：乘方就是转 n 倍',
-        init: { op: 2 }, sliders: [['a', 'r·cosθ 实部', -2, 2, 0.25, 1], ['b', 'r·sinθ 虚部', -2, 2, 0.25, 1], ['c', '乘方底 w 实部', -1.5, 1.5, 0.25, 0.5], ['d', '底 w 虚部', -1.5, 1.5, 0.25, 0.866]],
-        presets: [['(1+i)²=2i', { a: 1, b: 1, c: 1, d: 1 }, '(1+i)²=1+2i+i²=2i：模从 √2 变 2，辐角从 45° 变 90°。'], ['单位复数：只旋转', { a: 1, b: 0, c: 0.5, d: 0.866 }, '模为 1、辐角 60° 的复数，乘方只旋转不伸缩。'], ['模大于 1：螺旋放大', { a: 1, b: 0, c: 1, d: 1 }, '每乘一次模乘 √2，向量向外螺旋。'], ['共轭相乘得实数', { a: 1.5, b: 1, c: 1.5, d: -1 }, 'z·z̄=|z|² 为实数，虚部抵消。']],
-        tip: '拖动 w 实部/虚部：z·w 的模与辐角同时改变，验证“模相乘、角相加”。',
-        formula: 'z=r(cosθ+i sinθ)，zⁿ=rⁿ(cos nθ+i sin nθ)',
-        verbal: '三角形式下乘方只需把模取 n 次方、辐角乘 n，这就是棣莫弗公式。',
-        legend: '<span class="legend-pill"><i class="legend-line" style="background:#4fdcf7"></i>z</span><span class="legend-pill"><i class="legend-line" style="background:#e879f9"></i>w</span><span class="legend-pill"><i class="legend-line" style="background:#ffd166"></i>积 z·w</span>'
+        name: '三角形式与乘方', leaves: [2], engine: 'geom.complex', mode: 'power', title: 'z·wⁿ：每乘一次，模相乘、辐角相加',
+        init: { op: 2 }, sliders: [['a', '起始 z 实部', -2, 2, 0.25, 1], ['b', '起始 z 虚部', -2, 2, 0.25, 0], ['c', '乘方底 w 实部', -1.5, 1.5, 0.25, 0.5], ['d', '底 w 虚部', -1.5, 1.5, 0.25, 0.866], ['n', '连乘次数 n', 1, 4, 1, 2]],
+        presets: [['(1+i)²=2i', { a: 1, b: 0, c: 1, d: 1, n: 2 }, '取 z=1、w=1+i：z·w=1+i，z·w²=1+2i+i²=2i；|w|=√2、arg w=45°，乘 2 次模变 2、辐角变 90°。'], ['单位复数：只旋转', { a: 1, b: 0, c: 0.5, d: 0.866, n: 3 }, 'w 的模为 1、辐角 60°；连乘 3 次始终落在单位圆上，每次只旋转 60° 不伸缩。'], ['模大于 1：螺旋放大', { a: 1, b: 0, c: 1, d: 1, n: 4 }, 'w=1+i 的模 √2>1、辐角 45°；每乘一次模乘 √2 并逆时针转 45°，点列向外螺旋，z·w⁴=−4。'], ['共轭相乘得实数', { a: 1.5, b: 1, c: 1.5, d: -1, n: 1 }, '取 z=1.5+i、w=z̄=1.5−i：z·w=|z|²=3.25，虚部抵消为实数。']],
+        tip: '金色折线依次连接 z·wᵏ：每乘一次 w，模长乘 |w|、辐角加 arg w；拖动 n 观察乘方就是在复平面连续旋转伸缩。',
+        formula: 'z=r(cosθ+i sinθ)，zⁿ=rⁿ(cos nθ+i sin nθ)；z·wⁿ 每步模×|w|、角+arg w',
+        verbal: '三角形式下乘方只需把模取 n 次方、辐角乘 n，这就是棣莫弗公式；乘以 z 只是再叠加起始伸缩与旋转。',
+        legend: '<span class="legend-pill"><i class="legend-line" style="background:#4fdcf7"></i>起始 z</span><span class="legend-pill"><i class="legend-line" style="background:#e879f9"></i>底 w</span><span class="legend-pill"><i class="legend-line" style="background:#ffd166"></i>连乘 z·wᵏ</span>'
       }
     ],
     predict: {
@@ -467,13 +467,13 @@ Object.assign(window.ATLAS, {
         verbal: '截面是平面与各表面的交线围成的多边形；截面边数由平面与几个面相交决定，证线面平行要“面外线平行面内线”。'
       },
       {
-        name: '空间角与球', leaves: [4, 5], engine: 'molecule.solid', shape: 'cube', labels: ['A', 'B', 'C', 'D', 'A₁', 'B₁', 'C₁', 'D₁'],
+        name: '空间角与球', leaves: [4, 5], engine: 'molecule.solid', shape: 'cube', section: true, labels: ['A', 'B', 'C', 'D', 'A₁', 'B₁', 'C₁', 'D₁'],
         title: '正方体中的空间角、外接球与内切球',
         init: { shape: 'cube', cut: 1.5 },
         sliders: [['cut', '辅助截面位置 c', 0.6, 3.0, 0.05, 1.5]],
-        presets: [['正方体 · 体对角线与底面角', { shape: 'cube', cut: 1.2 }, '体对角线与底面所成角 sinθ=高/对角线=a/(√3a)=1/√3，θ≈35.26°。'], ['外接球：过 8 个顶点', { shape: 'cube', cut: 2.0 }, '正方体外接球直径=体对角线 √3a，R=√3a/2。'], ['内切球：与 6 个面相切', { shape: 'cube', cut: 2.6 }, '内切球直径=棱长 a，r=a/2；体积比为 1:(3√3)。'], ['球截面', { shape: 'sphere', cut: 1.5 }, '球的截面圆半径 r=√(R²−d²)，d 为球心到截面距离。']],
-        tip: '切换预设查看正方体辅助截面与球；拖动 c 改变截面位置以观察截面与棱的关系。',
-        read: function (s) { var cube = (s.shape || 'cube') === 'cube'; return { phen: cube ? '正方体中的空间角与球：先找垂线，再把空间角转化为直角三角形中的角' : '球心到截面的距离 d、球半径 R 与截面圆半径 r 构成直角三角形', num: cube ? '设棱长 a：体对角线 √3a；外接球 R=√3a/2，内切球 r=a/2；体对角线与底面所成角约 35.26°，与面对角线成角约 54.74°' : 'R²=d²+r²；截面过球心时 d=0，截面圆最大（大圆）' }; },
+        presets: [['正方体 · 体对角线与底面角', { shape: 'cube', cut: 1.2 }, '体对角线与底面所成角 sinθ=高/对角线=a/(√3a)=1/√3，θ≈35.26°。'], ['外接球：过 8 个顶点', { shape: 'cube', cut: 2.0 }, '正方体外接球直径=体对角线 √3a，R=√3a/2。'], ['内切球：与 6 个面相切', { shape: 'cube', cut: 2.6 }, '内切球直径=棱长 a，r=a/2；内切球与外接球半径比 1:√3，体积比 1:(3√3)。'], ['球截面', { shape: 'sphere', cut: 1.5 }, '球的截面圆半径 r=√(R²−d²)（d 为球心到截面距离）；球模型用于观察 R、d、r 的直角三角形关系。']],
+        tip: '切换预设查看正方体辅助截面与球；在正方体预设下拖动 c 改变截面位置，观察截面从六边形变为三角形。',
+        read: function (s) { var cube = (s.shape || 'cube') === 'cube'; return { phen: cube ? '正方体中的空间角与球：先找垂线，再把空间角转化为直角三角形中的角' : '球心到截面的距离 d、球半径 R 与截面圆半径 r 构成直角三角形', num: cube ? '设棱长 a：体对角线 √3a；外接球 R=√3a/2，内切球 r=a/2；体对角线与底面所成角约 35.26°，与棱所成角约 54.74°；辅助截面 x+y+z=' + fmt(s.cut, 2) + ' 用来观察截面与棱的关系' : 'R²=d²+r²；截面过球心时 d=0，截面圆最大（大圆）；球模型展示 R、d、r 的直角三角形关系' }; },
         formula: '外接球 2R=体对角线；内切球 2r=棱长；球截面 r=√(R²−d²)',
         verbal: '空间角要“平移归面”或“作垂线构直角三角形”；球的问题抓住球心与截面距离。'
       }
@@ -607,7 +607,7 @@ Object.assign(window.ATLAS, {
         init: { op: 0 }, sliders: [['ax', 'u 的 x 分量', -3, 3, 1, 2], ['ay', 'u 的 y 分量', -3, 3, 1, 1], ['az', 'u 的 z 分量', -3, 3, 1, 0], ['bx', 'v 的 x 分量', -3, 3, 1, 0], ['by', 'v 的 y 分量', -3, 3, 1, 1], ['bz', 'v 的 z 分量', -3, 3, 1, 2]],
         presets: [['u=(2,1,0)，v=(0,1,2)', { ax: 2, ay: 1, az: 0, bx: 0, by: 1, bz: 2 }, '对应分量相加得 u+v=(2,2,2)；坐标运算与平面向量一致。'], ['u 与 v 同向共线', { ax: 1, ay: 1, az: 1, bx: 2, by: 2, bz: 2 }, 'v=2u，两向量共线；叉积为零，不能张成平面。'], ['垂直的坐标向量', { ax: 2, ay: 0, az: 0, bx: 0, by: 2, bz: 0 }, 'u·v=0，两向量垂直，分别沿 x 轴与 y 轴。'], ['一般斜向量', { ax: 2, ay: -1, az: 2, bx: 1, by: 2, bz: -1 }, '观察三个分量同时变化时空间方向的变化。']],
         tip: '拖动六个坐标滑块，看三维箭头 u、v 与 u+v 如何改变。',
-        formula: 'u±v=(uₓ±vₓ, u_y±v_y, u_z±v_z)；|u|=√(uₓ²+u_y²+u_z²)',
+        formula: 'u±v=(u_x±v_x, u_y±v_y, u_z±v_z)；|u|=√(u_x²+u_y²+u_z²)',
         verbal: '空间向量运算按坐标逐分量进行，几何上仍是平行四边形法则。',
         legend: '<span class="legend-pill"><i class="legend-line" style="background:#4fdcf7"></i>u</span><span class="legend-pill"><i class="legend-line" style="background:#e879f9"></i>v</span><span class="legend-pill"><i class="legend-line" style="background:#ffd166"></i>u+v</span>'
       },
@@ -623,8 +623,8 @@ Object.assign(window.ATLAS, {
       {
         name: '法向量与平面', leaves: [1], engine: 'geom.vec3', init: { op: 2 }, title: '平面法向量 n = u × v：同时垂直于平面内两方向',
         sliders: [['ax', 'u 的 x 分量', -3, 3, 1, 2], ['ay', 'u 的 y 分量', -3, 3, 1, 1], ['az', 'u 的 z 分量', -3, 3, 1, 0], ['bx', 'v 的 x 分量', -3, 3, 1, 0], ['by', 'v 的 y 分量', -3, 3, 1, 1], ['bz', 'v 的 z 分量', -3, 3, 1, 2]],
-        presets: [['u、v 张成斜面', { ax: 2, ay: 1, az: 0, bx: 0, by: 1, bz: 2 }, 'n=u×v=(-2? 计算显示在读数) 同时与 u、v 点积为 0，是平面的法向量。'], ['xOy 平面', { ax: 1, ay: 0, az: 0, bx: 0, by: 1, bz: 0 }, 'u、v 沿 x、y 轴，法向量 n=(0,0,1) 沿 z 轴。'], ['u、v 垂直时 |n|=|u||v|', { ax: 2, ay: 0, az: 0, bx: 0, by: 2, bz: 0 }, '两方向向量垂直，叉积模等于两者模长乘积。'], ['u、v 共线反例', { ax: 1, ay: 1, az: 1, bx: 2, by: 2, bz: 2 }, 'u、v 共线，u×v=0，无法确定唯一法向量。']],
-        tip: '金色箭头是法向量 n=u×v；拖动 u、v 坐标观察它始终同时垂直于平面内两个方向。',
+        presets: [['u、v 张成斜面', { ax: 2, ay: 1, az: 0, bx: 0, by: 1, bz: 2 }, 'u×v=(2,−4,2)，n·u=4−4=0、n·v=−4+4=0，所以 n 同时垂直于 u、v，是平面的法向量。'], ['xOy 平面', { ax: 1, ay: 0, az: 0, bx: 0, by: 1, bz: 0 }, 'u、v 沿 x、y 轴，法向量 n=(0,0,1) 沿 z 轴。'], ['u、v 垂直时 |n|=|u||v|', { ax: 2, ay: 0, az: 0, bx: 0, by: 2, bz: 0 }, '两方向向量垂直，叉积模等于两者模长乘积。'], ['u、v 共线反例', { ax: 1, ay: 1, az: 1, bx: 2, by: 2, bz: 2 }, 'u、v 共线，u×v=0，无法确定唯一法向量。']],
+        tip: '金色箭头是法向量 n=u×v；u、v 不共线时它同时垂直于平面内两个方向，共线时叉积为零。',
         formula: 'n=u×v；n·u=0，n·v=0；平面方程 n·(x−x₀)=0',
         verbal: '两个不共线方向向量叉积得到法向量；法向量是求线面角、二面角的核心。',
         legend: '<span class="legend-pill"><i class="legend-line" style="background:#4fdcf7"></i>平面内方向 u</span><span class="legend-pill"><i class="legend-line" style="background:#e879f9"></i>v</span><span class="legend-pill"><i class="legend-line" style="background:#ffd166"></i>法向量 n</span>'
@@ -735,7 +735,7 @@ Object.assign(window.ATLAS, {
         name: '抛物线定义：焦点与准线', leaves: [2], engine: 'geom.conic', kind: 'parabola', title: '抛物线：到焦点距离 = 到准线距离',
         sliders: [['p', '焦准距 p（焦点到准线距离）', 0.5, 3, 0.1, 1.6], ['theta', '动点参数 t（y=pt）', -2.2, 2.2, 0.1, 1.4]],
         presets: [['p=1.6：标准开口向右', { p: 1.6, theta: 1.4 }, '焦点 (0.8,0)，准线 x=−0.8；y²=3.2x，P 到焦点距离等于到准线距离。'], ['p 增大：张口变宽', { p: 2.8, theta: 1.4 }, 'p 越大，焦点越远，相同 x 处抛物线张得越开。'], ['p 减小：更贴近 y 轴', { p: 0.8, theta: 1.4 }, 'p 小，焦点靠近顶点，抛物线较窄。'], ['P 在顶点', { p: 1.6, theta: 0.05 }, 't=0 时 P 在顶点 (0,0)，到焦点与准线距离都等于 p/2。']],
-        tip: '金色线段 PF 与绿色线段 PD（到准线）长度始终相等，d=√(x+p/2)²+y² 可验证。',
+        tip: '金色线段 PF 与绿色线段 PD（到准线）长度始终相等：PF=√((x−p/2)²+y²)=x+p/2=PD。',
         formula: 'y²=2px（p>0）；焦点(p/2,0)；准线 x=−p/2；|PF|=x_P+p/2',
         verbal: '抛物线上的点到焦点与准线等距，离心率恒为 1；p 决定开口宽度。',
         legend: '<span class="legend-pill"><i class="legend-dot" style="background:#ff7a5c"></i>焦点 F</span><span class="legend-pill"><i class="legend-line dashed" style="background:#e879f9"></i>准线</span><span class="legend-pill"><i class="legend-line" style="background:#7ef0b2"></i>PD = PF</span>'
@@ -743,7 +743,7 @@ Object.assign(window.ATLAS, {
       {
         name: '直线与椭圆：弦长与中点', leaves: [4], engine: 'geom.conic', kind: 'ellipse', mode: 'chord', title: '联立直线 y=kx+m 与椭圆，求弦长与中点',
         sliders: [['a', '长半轴 a', 2, 4.5, 0.1, 4], ['e', '离心率 e', 0, 0.85, 0.02, 0.6], ['k', '直线斜率 k', -2, 2, 0.05, 0.5], ['m', '直线截距 m', -4, 4, 0.1, 0.8]],
-        presets: [['相交弦', { a: 4, e: 0.6, k: 0.5, m: 0.8 }, 'Δ>0，直线与椭圆交于 A、B 两点；弦长公式 √(1+k²)|x₁−x₂|。'], ['相切：Δ=0', { a: 4, e: 0.6, k: 0.5, m: 3.7 }, 'Δ=0 时直线与椭圆相切，只有一个公共点，弦长退化为 0。'], ['相离：Δ<0', { a: 4, e: 0.6, k: 0.5, m: 5.5 }, '直线在椭圆外，Δ<0，没有公共点。'], ['过中心的弦', { a: 4, e: 0.6, k: 0.5, m: 0 }, 'm=0 时弦过原点，中点就是椭圆中心 (0,0)。']],
+        presets: [['相交弦', { a: 4, e: 0.6, k: 0.5, m: 0.8 }, 'Δ>0，直线与椭圆交于 A、B 两点；弦长公式 √(1+k²)|x₁−x₂|。'], ['相切：Δ=0', { a: 4, e: 0.6, k: 0.6, m: 4 }, 'm²=16=a²k²+b²=16×0.36+10.24，Δ=0：直线 y=0.6x+4 与椭圆相切于 (−2.4, 2.56)，弦长退化为 0。'], ['相离：Δ<0', { a: 4, e: 0.6, k: 0.5, m: 5.5 }, '直线在椭圆外，Δ<0，没有公共点。'], ['过中心的弦', { a: 4, e: 0.6, k: 0.5, m: 0 }, 'm=0 时弦过原点，中点就是椭圆中心 (0,0)。']],
         tip: '金色线段为弦 AB，红点为弦中点 M；拖动 k、m 观察 Δ 与弦长的变化。',
         formula: '联立消元得 Ax²+Bx+C=0；弦长=√(1+k²)·|x₁−x₂|=√(1+k²)·√Δ/|A|',
         verbal: '联立后看 Δ 判断位置关系；弦长用韦达定理与 √(1+k²)，中点是两交点坐标平均。',
@@ -791,7 +791,7 @@ Object.assign(window.ATLAS, {
         presets: [['a₁=1，d=1.5，n=6', { a1: 1, d: 1.5, n: 6 }, '前 6 项和 S₆=6×(1+8.5)/2=28.5；首尾配对 (1+8.5)、(2.5+7)…每对和相等。'], ['递减数列求和', { a1: 5, d: -1, n: 6 }, 'S₆=6×(5+0)/2=15，倒序相加仍成立。'], ['n 增大', { a1: 1, d: 1, n: 8 }, 'n 越大，点列越高，Sₙ 按二次函数增长。'], ['d=0：常数列求和', { a1: 2, d: 0, n: 5 }, 'Sₙ=na₁，此时倒序相加只是复制。']],
         tip: '蓝色点列是各项；读数给出当前项与前 n 项和，倒序相加把每一项与倒数项配成相等和。',
         f: function (x, s) { return s.a1 + (x - 1) * s.d; },
-        read: function (s, base) { var n = Math.round(s.n), an = s.a1 + (n - 1) * s.d, Sn = n * (s.a1 + an) / 2; return { phen: '前 ' + n + ' 项可首尾配对，每对之和都等于 a₁+aₙ', num: 'a₁=' + fmt(s.a1, 2) + '，aₙ=' + fmt(an, 2) + '，Sₙ=' + fmt(Sn, 3) + '；' + base.num }; },
+        read: function (s, base) { var n = Math.round(s.n), an = s.a1 + (n - 1) * s.d, Sn = n * (s.a1 + an) / 2; return { phen: '前 ' + n + ' 项可首尾配对，每对之和都等于 a₁+aₙ', num: 'a₁=' + fmt(s.a1, 2) + '，aₙ=' + fmt(an, 2) + '，前 ' + n + ' 项和 Sₙ=' + fmt(Sn, 3) + '＝' + n + '×(' + fmt(s.a1, 2) + '+' + fmt(an, 2) + ')/2' }; },
         formula: 'Sₙ=n(a₁+aₙ)/2=na₁+n(n−1)d/2',
         verbal: '倒序相加：正着写一遍、倒着写一遍，相加时每一列的和都等于首项加末项。',
         legend: '<span class="legend-pill"><i class="legend-dot" style="background:#ffd166"></i>当前项 aₙ</span><span class="legend-pill"><i class="legend-dot" style="background:#4fdcf7"></i>数列各项</span>'
@@ -809,13 +809,13 @@ Object.assign(window.ATLAS, {
         legend: '<span class="legend-pill"><i class="legend-dot" style="background:#ffd166"></i>当前项 aₙ</span><span class="legend-pill"><i class="legend-dot" style="background:#4fdcf7"></i>数列各项</span>'
       },
       {
-        name: '错位相减与裂项相消', leaves: [3], engine: 'plot.curve', discrete: true, title: '结构透视：aₙ=n·2ⁿ⁻¹ 的求和与裂项',
-        sliders: [['q', '公比 q（错位相减型）', 0.5, 2, 0.1, 2], ['n', '当前项 n', 1, 8, 1, 5]],
-        xmin: 1, xmax: 8, ymin: 0, ymax: 260, termKey: 'n', sum: true,
-        presets: [['aₙ=n·2ⁿ⁻¹：错位相减', { q: 2, n: 5 }, '通项是“等差×等比”，乘公比后错位相减，中间项成等比数列求和。'], ['q=0.5：收敛型', { q: 0.5, n: 5 }, 'q 在 0 到 1 之间，aₙ 先增后减，Sₙ 有界。'], ['q=1：等差型', { q: 1, n: 6 }, 'q=1 时 aₙ=n，退化为等差数列，用倒序相加。'], ['裂项相消：1/[n(n+1)]', { q: 0.99, n: 8 }, '1/[n(n+1)]=1/n−1/(n+1)，求和时中间项成对抵消，只剩首尾。']],
-        tip: '预设切换不同结构：读数同时给出 aₙ 与累计和，思考中间项如何“错位”或“抵消”。',
-        f: function (x, s) { return x * Math.pow(s.q, x - 1); },
-        read: function (s, base) { var n = Math.round(s.n), q = s.q, qn = Math.pow(q, n), Sn; if (Math.abs(q - 1) < 1e-9) Sn = n * (n + 1) / 2; else Sn = (1 - (n + 1) * qn + n * Math.pow(q, n + 1)) / ((1 - q) * (1 - q)); return { phen: Math.abs(q - 1) < 1e-9 ? 'q=1 时 aₙ=n，退化为等差数列，可用倒序相加' : 'aₙ=n·qⁿ⁻¹ 是等差×等比型：乘 q 后与原式错位相减', num: 'aₙ=' + fmt(n * Math.pow(q, n - 1), 3) + '，Sₙ=' + fmt(Sn, 3) + '，qⁿ=' + fmt(qn, 4) + '；裂项 1/[n(n+1)]=1/n−1/(n+1)' }; },
+        name: '错位相减与裂项相消', leaves: [3], engine: 'plot.curve', discrete: true, title: '结构透视：错位相减与裂项相消',
+        sliders: [['seq', '结构：0 等差×等比 / 1 裂项', 0, 1, 1, 0], ['q', '公比 q（等差×等比型）', 0.5, 2, 0.1, 2], ['n', '当前项 n', 1, 8, 1, 5]],
+        xmin: 1, xmax: 8, ymin: 0, ymax: function (s) { return s.seq === 1 ? 0.6 : 260; }, termKey: 'n', sum: true,
+        presets: [['aₙ=n·2ⁿ⁻¹：错位相减', { seq: 0, q: 2, n: 5 }, '通项是“等差×等比”，乘公比 q 后与原式错位相减，中间项成等比数列求和；n=5 时 a₅=80，S₅=129。'], ['q=0.5：收敛型', { seq: 0, q: 0.5, n: 5 }, '0<q<1 时 aₙ=n·qⁿ⁻¹ 先短暂增大（或持平）后递减趋于 0，Sₙ 有界并收敛于 1/(1−q)²=4。'], ['q=1：等差型', { seq: 0, q: 1, n: 6 }, 'q=1 时 aₙ=n，退化为等差数列，用倒序相加得 Sₙ=n(n+1)/2。'], ['裂项相消：1/[n(n+1)]', { seq: 1, q: 0.99, n: 8 }, '切换为裂项型：aₙ=1/[n(n+1)]=1/n−1/(n+1)，前 8 项和只剩 1−1/9=8/9≈0.8889。']],
+        tip: '切换“结构”滑块（0 等差×等比 / 1 裂项）：读数同时给出 aₙ 与 Sₙ，思考中间项如何“错位”或“抵消”。',
+        f: function (x, s) { return s.seq === 1 ? 1 / (x * (x + 1)) : x * Math.pow(s.q, x - 1); },
+        read: function (s, base) { var n = Math.round(s.n), q = s.q; if (s.seq === 1) { var an0 = 1 / (n * (n + 1)), Sn0 = 1 - 1 / (n + 1); return { phen: '裂项相消：aₙ=1/[n(n+1)]=1/n−1/(n+1)，逐项相加时中间项两两抵消', num: 'aₙ=1/[' + n + '×' + (n + 1) + ']=' + fmt(an0, 4) + '，Sₙ=1−1/' + (n + 1) + '=' + fmt(Sn0, 4) + '（=n/(n+1)）；只剩首项 1 与末项 −1/(n+1)' }; } var qn = Math.pow(q, n), Sn2; if (Math.abs(q - 1) < 1e-9) Sn2 = n * (n + 1) / 2; else Sn2 = (1 - (n + 1) * qn + n * Math.pow(q, n + 1)) / ((1 - q) * (1 - q)); return { phen: Math.abs(q - 1) < 1e-9 ? 'q=1 时 aₙ=n，退化为等差数列，可用倒序相加' : 'aₙ=n·qⁿ⁻¹ 是等差×等比型：乘 q 后与原式错位相减', num: 'aₙ=n·qⁿ⁻¹=' + fmt(n * Math.pow(q, n - 1), 3) + '，Sₙ=' + fmt(Sn2, 3) + '，qⁿ=' + fmt(qn, 4) }; },
         formula: '错位相减：Sₙ−qSₙ 化为等比求和；裂项：1/[n(n+1)]=1/n−1/(n+1)',
         verbal: '错位相减用于“等差×等比”，裂项相消把每项拆成相邻两项之差，让中间项抵消。',
         legend: '<span class="legend-pill"><i class="legend-dot" style="background:#ffd166"></i>当前项 aₙ</span><span class="legend-pill"><i class="legend-dot" style="background:#4fdcf7"></i>aₙ=n·qⁿ⁻¹</span>'
@@ -851,7 +851,7 @@ Object.assign(window.ATLAS, {
         presets: [['h 较大：割线远离切线', { A: 0.8, b: 0, x0: 0.8, h: 1.2 }, 'h=1.2 时割线斜率与切线斜率仍有明显差距。'], ['h→0：割线贴向切线', { A: 0.8, b: 0, x0: 0.8, h: 0.1 }, 'h 缩小，割线绕 P 转动并趋近切线。'], ['h 为负：从左侧逼近', { A: 0.8, b: 0, x0: 0.8, h: -0.15 }, 'h<0 表示右侧点移到左侧，割线斜率仍趋近同一极限。'], ['二次函数：f′=2Ax+b', { A: -0.6, b: 1, x0: 0.5, h: 0.15 }, '求导得 f′(x)=2Ax+b，在 x₀ 处切线斜率就是 f′(x₀)。']],
         tip: '金色虚线是切线，红色虚线是割线 PQ；拖动 h 从 ±2 向 0 靠近，观察割线斜率读数逼近切线斜率。',
         f: function (x, s) { return s.A * x * x + s.b * x; },
-        read: function (s, base) { var kt = 2 * s.A * s.x0 + s.b, ks = (s.A * ((s.x0 + s.h) * (s.x0 + s.h) - s.x0 * s.x0) + s.b * s.h) / (s.h || 1e-9); return { phen: '割线 PQ 随 h→0 绕点 P 转动，最终与切线重合', num: 'f′(x₀)=2A x₀+b=' + fmt(kt, 3) + '；当前割线斜率=' + fmt(ks, 3) + '；差=' + fmt(Math.abs(ks - kt), 3) + (Math.abs(s.h) < 0.08 ? '（已经很接近切线）' : '') + '；' + base.num }; },
+        read: function (s, base) { var x0 = s.x0, y0 = s.A * x0 * x0 + s.b * x0, kt = 2 * s.A * x0 + s.b; if (Math.abs(s.h) < 1e-9) { return { phen: 'h=0 时 P、Q 两点重合，割线退化为一点；割线的极限位置才是切线', num: 'x₀=' + fmt(x0, 3) + '，f(x₀)=' + fmt(y0, 3) + '，切线斜率 f′(x₀)=2A x₀+b=' + fmt(kt, 3) + '；h=0 时割线斜率不存在，需取 h→0 的极限' }; } var x1 = x0 + s.h, y1 = s.A * x1 * x1 + s.b * x1, ks = (y1 - y0) / s.h; return { phen: '割线 PQ 随 h→0 绕点 P 转动，最终与切线重合', num: 'x₀=' + fmt(x0, 3) + '，f(x₀)=' + fmt(y0, 3) + '，h=' + fmt(s.h, 3) + '，f(x₀+h)=' + fmt(y1, 3) + '；切线斜率 f′(x₀)=' + fmt(kt, 3) + '，当前割线斜率=' + fmt(ks, 3) + '，差=' + fmt(Math.abs(ks - kt), 3) + (Math.abs(s.h) < 0.08 ? '（已经很接近切线）' : '') }; },
         formula: 'f′(x₀)=lim(h→0)[f(x₀+h)−f(x₀)]/h；二次函数 f′(x)=2Ax+b',
         verbal: '平均变化率是割线斜率，取极限得瞬时变化率即切线斜率；h 可正可负，极限必须唯一。',
         legend: '<span class="legend-pill"><i class="legend-line dashed" style="background:#ffd166"></i>切线（斜率 f′）</span><span class="legend-pill"><i class="legend-line dashed" style="background:#ff7a5c"></i>割线 PQ</span>'
@@ -883,11 +883,11 @@ Object.assign(window.ATLAS, {
       {
         name: '极值最值与实际优化', leaves: [4, 5], engine: 'plot.curve', title: '盒子体积优化：V(x)=x(a−2x)² 的最大值',
         sliders: [['a', '正方形纸板边长 a', 3, 9, 0.2, 6], ['x', '剪去小正方形边长 x', 0.05, 2.4, 0.05, 1]],
-        xmin: function (s) { return 0; }, xmax: function (s) { return s.a / 2; }, ymin: 0, ymax: function (s) { return Math.pow(s.a, 3) * 0.05; }, tangent: true,
-        presets: [['a=6：x=1 时体积最大', { a: 6, x: 1 }, 'V(x)=x(6−2x)²，V′(x)=(6−2x)(6−6x)，驻点 x=1（x=3 为端点舍去），V(1)=16。'], ['x 偏小：材料未用足', { a: 6, x: 0.4 }, 'x 太小，底面积大但盒子太浅，体积没有达到最大。'], ['x 偏大：底面积太小', { a: 6, x: 1.8 }, 'x 接近 a/2 时底面趋于 0，体积重新减小。'], ['a=8：最优点 x=a/6', { a: 8, x: 8 / 6 }, 'a=8 时 x=a/6≈1.333，V= x(8−2x)²≈18.96；最佳剪去边长约 1.33。']],
+        xmin: function (s) { return 0; }, xmax: function (s) { return s.a / 2; }, ymin: 0, ymax: function (s) { return Math.pow(s.a, 3) * 0.08; }, tangent: true,
+        presets: [['a=6：x=1 时体积最大', { a: 6, x: 1 }, 'V(x)=x(6−2x)²，V′(x)=(6−2x)(6−6x)，驻点 x=1（x=3 为端点舍去），V(1)=16。'], ['x 偏小：材料未用足', { a: 6, x: 0.4 }, 'x 太小，底面积大但盒子太浅，体积没有达到最大。'], ['x 偏大：底面积太小', { a: 6, x: 1.8 }, 'x 接近 a/2 时底面趋于 0，体积重新减小。'], ['a=8：最优点 x=a/6', { a: 8, x: 8 / 6 }, 'a=8 时 x=a/6≈1.333，V=x(8−2x)²=2a³/27≈37.93；最佳剪去边长约 1.33。']],
         tip: 'V′(x)=0 的驻点在 x=a/6；比较端点 x→0、x→a/2（体积为 0）与驻点，得到最大值。',
         f: function (x, s) { return x * Math.pow(s.a - 2 * x, 2); },
-        read: function (s, base) { var xm = s.a / 6, Vm = xm * Math.pow(s.a - 2 * xm, 2), V = s.x * Math.pow(s.a - 2 * s.x, 2); return { phen: '在 (0, a/2) 内 V(x) 先增后减，在 x=a/6 处取得最大值', num: 'a=' + fmt(s.a, 2) + '，当前 x=' + fmt(s.x, 3) + '，V=' + fmt(V, 3) + '；最优 x=a/6=' + fmt(xm, 3) + '，Vmax=' + fmt(Vm, 3) + '；' + base.num }; },
+        read: function (s, base) { var xm = s.a / 6, Vm = xm * Math.pow(s.a - 2 * xm, 2), V = s.x * Math.pow(s.a - 2 * s.x, 2); return { phen: '在 (0, a/2) 内 V(x) 先增后减，在 x=a/6 处取得最大值', num: 'a=' + fmt(s.a, 2) + '，当前 x=' + fmt(s.x, 3) + '，V=' + fmt(V, 3) + '；V′=(a−2x)(a−6x)，驻点 x=a/6=' + fmt(xm, 3) + '，Vmax=2a³/27=' + fmt(Vm, 3) }; },
         formula: 'V=x(a−2x)²，V′=(a−2x)(a−6x)；令 V′=0 得 x=a/6',
         verbal: '实际优化先建函数模型并写定义域，求导找驻点，再与端点比较得最值。',
         legend: '<span class="legend-pill"><i class="legend-line" style="background:#4fdcf7"></i>V(x)</span><span class="legend-pill"><i class="legend-line dashed" style="background:#ffd166"></i>切线</span>'
@@ -928,7 +928,7 @@ Object.assign(window.ATLAS, {
       {
         name: '杨辉三角与组合数对称', leaves: [2], engine: 'stats.pascal', title: '杨辉三角：每个数都是肩上两数之和',
         sliders: [['n', '行号 n', 1, 9, 1, 5], ['k', '列号 k', 0, 9, 1, 2]],
-        presets: [['第 5 行，k=2', { n: 5, k: 2 }, 'C(5,2)=10=C(4,1)+C(4,2)=4+6；对称项 C(5,3)=10。'], ['第 6 行，k=3', { n: 6, k: 3 }, 'C(6,3)=20，是最中间项，C(6,3)=C(6,3)。'], ['两端项', { n: 7, k: 0 }, 'C(7,0)=1，每行两端都是 1。'], ['k 超出范围', { n: 3, k: 3 }, 'C(3,3)=1，正好是另一个端点。']],
+        presets: [['第 5 行，k=2', { n: 5, k: 2 }, 'C(5,2)=10=C(4,1)+C(4,2)=4+6；对称项 C(5,3)=10。'], ['第 6 行，k=3', { n: 6, k: 3 }, 'C(6,3)=20；n=6 为偶数，正中间只有一项，关于自身对称，两端 C(6,0)=C(6,6)=1。'], ['两端项', { n: 7, k: 0 }, 'C(7,0)=1，每行两端都是 1。'], ['另一端 k=n', { n: 3, k: 3 }, 'C(3,3)=1，正好是右端点；C(n,0)=C(n,n)=1，每行两端都是 1。']],
         tip: '拖动 n、k：金色格是 C(n,k)，看它等于上一行左右两个肩数之和。',
         formula: 'C(n,k)=C(n−1,k−1)+C(n−1,k)；C(n,k)=C(n,n−k)；C(n,0)=C(n,n)=1',
         verbal: '杨辉三角把组合数递推关系排成表：每个数等于两肩之和，左右对称。',
@@ -989,7 +989,7 @@ Object.assign(window.ATLAS, {
         name: '期望与方差的风险权衡', leaves: [0, 3], engine: 'stats.decision', title: '期望相同，风险不同：σ 帮你做决策',
         sliders: [['p1', '方案 A 成功概率 p₁', 0.1, 0.9, 0.05, 0.5], ['p2', '方案 B 成功概率 p₂', 0.1, 0.9, 0.05, 0.8]],
         actions: [{ name: '方案 A（高风险高收益）', win: 100, lose: -40 }, { name: '方案 B（稳健）', win: 45, lose: -5 }],
-        presets: [['高风险方案 A 期望更高', { p1: 0.7, p2: 0.5 }, 'E(A)=0.7×100+0.3×(−40)=58，E(B)=0.5×45+0.5×(−5)=20；但 A 的 σ 明显更大。'], ['稳健方案 B 期望更稳', { p1: 0.3, p2: 0.8 }, 'E(A)=0.3×100+0.7×(−40)=2，E(B)=0.8×45+0.2×(−5)=35；B 期望更高且风险更小。'], ['期望接近时比较方差', { p1: 0.55, p2: 0.55 }, '比较两方案的 E 与 σ：若收益接近，风险厌恶者会选 σ 更小的 B。'], ['高胜率低风险', { p1: 0.9, p2: 0.9 }, '两个方案成功率都高时，A 的期望与风险都高于 B。']],
+        presets: [['高风险方案 A 期望更高', { p1: 0.7, p2: 0.5 }, 'E(A)=0.7×100+0.3×(−40)=58，E(B)=0.5×45+0.5×(−5)=20；但 A 的 σ 明显更大。'], ['稳健方案 B 期望更稳', { p1: 0.3, p2: 0.8 }, 'E(A)=0.3×100+0.7×(−40)=2，E(B)=0.8×45+0.2×(−5)=35；B 期望更高且风险更小。'], ['期望接近时比较方差', { p1: 0.4, p2: 0.4 }, 'E(A)=0.4×100+0.6×(−40)=16，E(B)=0.4×45+0.6×(−5)=15，期望接近；但 σ(A)≈68.6 远大于 σ(B)≈24.5，风险厌恶者选 B。'], ['高胜率低风险', { p1: 0.9, p2: 0.9 }, '两个方案成功率都高时，A 的期望与风险都高于 B。']],
         tip: '拖动成功概率观察期望收益 E 与标准差 σ；条形以中轴为零点，向右为正收益、向左为负收益。',
         formula: 'E(X)=Σxᵢpᵢ；D(X)=Σ(xᵢ−E(X))²pᵢ；σ=√D',
         verbal: '期望相同还要看方差：方差越大波动越大，决策要同时考虑期望收益与风险承受力。',
@@ -1003,7 +1003,7 @@ Object.assign(window.ATLAS, {
     },
     quiz: {
       q: '随机变量 X~B(10, 0.3)，则 E(X) 与 D(X) 分别是：',
-      opts: [['3 和 2.1', true, 'E=np=10×0.3=3；D=np(1−p)=10×0.3×0.7=2.1。'], ['3 和 0.9', false, '0.9 是 np=10×0.3=0.9? 错把 np 当方差；方差是 np(1−p)=2.1。'], ['2.1 和 3', false, '把期望和方差对调了：期望是 3，方差才是 2.1。']]
+      opts: [['3 和 2.1', true, 'E=np=10×0.3=3；D=np(1−p)=10×0.3×0.7=2.1。'], ['3 和 0.9', false, '0.9=10×0.3×0.3，误把 (1−p) 也取成了 0.3；方差应为 np(1−p)=10×0.3×0.7=2.1。'], ['2.1 和 3', false, '把期望和方差对调了：期望是 3，方差才是 2.1。']]
     }
   },
 
